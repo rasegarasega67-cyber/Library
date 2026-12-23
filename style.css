@@ -196,3 +196,26 @@ main { padding-bottom:4.5rem !important; }
 .book.picked { outline:3px solid #b02a37; }
 #bookshelf.list .trash { left:.4rem; right:auto; }
 #undoBar { position:fixed; left:50%; bottom:1rem; transform:translateX(-50%); z-index:2100; display:flex; gap:1rem; align-items:center; white-space:nowrap; background:#14292a; color:#fff; padding:.6rem 1rem; border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.3); }
+
+/* Request notifications */
+#bell { position:fixed; top:.9rem; right:1rem; z-index:1035; width:46px; height:46px; border-radius:50%; border:0; background:#0d4a47; color:#fff; box-shadow:0 8px 20px rgba(13,74,71,.35); }
+#bell svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+#bell b { position:absolute; top:-4px; right:-4px; min-width:20px; border-radius:10px; background:#c62828; font-size:.72rem; line-height:20px; }
+#bell.ring svg { animation:ring .9s ease 3; transform-origin:top center; }
+@keyframes ring { 25% { transform:rotate(18deg); } 75% { transform:rotate(-18deg); } }
+#bellPanel, .popup { background:#fff; color:#24383a; border:1px solid #e3eaea; border-radius:16px; box-shadow:0 16px 40px rgba(0,0,0,.2); padding:1rem; }
+#bellPanel { position:fixed; top:4.4rem; right:1rem; z-index:1036; width:min(340px,calc(100vw - 2rem)); max-height:70vh; overflow:auto; }
+#bellPanel h2 { font-size:1.05rem; }
+.req { border-bottom:1px solid #e3eaea; padding:.6rem 0; }
+#popups { position:fixed; right:1rem; bottom:4.6rem; z-index:2050; width:min(330px,calc(100vw - 2rem)); display:flex; flex-direction:column; gap:.6rem; }
+.popup { position:relative; border-left:6px solid #b5d96b; animation:slidein .4s ease; }
+.popup .req { border:0; padding:0; }
+.popup .btn-close { position:absolute; top:.6rem; right:.6rem; }
+.popup .kicker { margin:0 0 .25rem; font-size:.72rem; font-weight:700; text-transform:uppercase; color:#2f8a7e; }
+@keyframes slidein { from { transform:translateX(120%); } }
+#waiting { display:block; width:100%; text-align:left; border:0; border-radius:12px; padding:.8rem 1rem; margin-bottom:1rem; background:#fff3cd; color:#664d03; }
+[data-bs-theme=dark] :is(#bellPanel,.popup) { background:#172425; color:#e4f0ef; border-color:#2b3d3e; }
+main > .d-flex:first-child { padding-right:3.5rem; }
+@media (max-width:991.98px) { #bell { top:.45rem; right:4rem; width:40px; height:40px; } #bellPanel { top:3.4rem; } }
+.due-box { margin:.4rem 0; } .due-box label { display:block; margin:.25rem 0; } .due-box input { max-width:11rem; } .due-box .btn { font-size:.72rem; padding:.1rem .45rem; }
+#popups { max-height:75vh; overflow:auto; }

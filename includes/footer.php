@@ -6,5 +6,6 @@
 <script src="app.js?v=4"></script>
 <script src="fx.js?v=4"></script>
 <script src="sidebar.js?v=4"></script>
+<script src="notify.js?v=7"></script>
 </body>
 </html>
