@@ -1,6 +1,8 @@
 <?php
 $title = 'Admin Login';
 $bodyClass = 'login-bg';
+session_start();
+if (isset($_GET['logout'])) unset($_SESSION['admin']);
 include 'includes/validate.php';
 $fields = ['username' => 'Username'];
 $data = ['username' => ''];
@@ -10,23 +12,36 @@ if ($posted) {
     $password = post('password');
     if ($password === '') $errors['password'] = 'Password is required.';
     elseif (strlen($password) < 6) $errors['password'] = 'Password needs at least 6 characters.';
+    if (!$errors) {
+        session_regenerate_id(true);
+        $_SESSION['admin'] = $data['username'];
+        header('Location: index.php');
+        exit;
+    }
 }
+$choose = !$posted && ($_GET['role'] ?? '') !== 'admin';
 include 'includes/header.php';
 ?>
 <main class="container min-vh-100 d-flex align-items-center justify-content-center py-4">
   <div class="card shadow-sm w-100 login-card"><div class="card-body p-4">
     <div class="text-center mb-2"><span class="logo logo-lg" aria-hidden="true"><i></i><i></i><i></i></span></div>
     <h1 class="h4 text-center mb-1">Library Management System</h1>
+    <?php if ($choose): ?>
+    <p class="text-muted text-center">Who is signing in?</p>
+    <a class="btn btn-primary w-100 mb-2" href="login.php?role=admin">Admin login</a>
+    <a class="btn btn-outline-primary w-100" href="user/login.php">Member login</a>
+    <?php else: ?>
     <p class="text-muted text-center">Admin login</p>
     <?php show_result($fields, $data); ?>
-    <?php if ($posted && !$errors): ?><a class="btn btn-success w-100 mb-3" href="index.php">Go to dashboard</a><?php endif; ?>
-    <form method="post" action="login.php" novalidate>
+    <form method="post" action="login.php?role=admin" novalidate>
       <label class="form-label" for="username">Username</label>
       <input class="form-control mb-3" id="username" name="username" value="<?= e($data['username']) ?>" autocomplete="username" required>
       <label class="form-label" for="password">Password</label>
       <input class="form-control mb-3" id="password" name="password" type="password" autocomplete="current-password" required>
       <button type="submit" class="btn btn-primary w-100">Login</button>
     </form>
+    <p class="small text-center mt-3 mb-0"><a href="login.php">Back to login options</a></p>
+    <?php endif; ?>
   </div></div>
 </main>
 <?php include 'includes/footer.php'; ?>

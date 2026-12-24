@@ -1,3 +1,7 @@
+<?php
+if (session_status() === PHP_SESSION_NONE) session_start();
+if (basename($_SERVER['PHP_SELF']) !== 'login.php' && empty($_SESSION['admin'])) { header('Location: login.php'); exit; }
+?>
 <!doctype html>
 <html lang="en">
 <head>

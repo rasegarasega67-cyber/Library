@@ -39,7 +39,7 @@ include 'includes/header.php';
     <label class="form-label" for="password">Password</label>
     <input class="form-control mb-4" id="password" name="password" type="password" autocomplete="current-password">
     <button type="submit" class="btn btn-ink w-100">Sign in</button>
-    <p class="small text-center mt-3 mb-0">Demo: M001 to M005, password member123<br><a href="../login.php">Admin login</a></p>
+    <p class="small text-center mt-3 mb-0">Demo: M001 to M005, password member123<br><a href="../login.php?role=admin">Admin login</a></p>
   </form>
 </main>
 <?php include 'includes/footer.php'; ?>
