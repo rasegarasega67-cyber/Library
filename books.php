@@ -1,12 +1,41 @@
 <?php
 $title = 'Books';
+require 'db.php';
 include 'includes/header.php';
 include 'includes/navbar.php';
+
+// Records saved in MySQL
+$rows = [];
+$dbError = '';
+try {
+    $rows = db()->query('SELECT * FROM books ORDER BY id DESC')->fetch_all(MYSQLI_ASSOC);
+} catch (mysqli_sql_exception $ex) {
+    $dbError = 'Could not read the database. Check that MySQL is running and library_db is imported.';
+}
 ?>
 <main class="container py-4">
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
     <h1 class="h3 mb-0">Books</h1><a class="btn btn-primary" href="add-book.php">+ Add Book</a>
   </div>
+<div class="card shadow-sm mb-4">
+  <div class="card-header fw-semibold">Books saved in database (<?= count($rows) ?>)</div>
+  <div class="card-body">
+    <?php if ($dbError): ?>
+      <div class="alert alert-danger mb-0"><?= htmlspecialchars($dbError) ?></div>
+    <?php elseif (!$rows): ?>
+      <p class="mb-0">No books saved yet.</p>
+    <?php else: ?>
+      <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+        <thead><tr><th>ID</th><th>Title</th><th>Author</th><th>ISBN</th><th>Category</th><th>Copies</th><th>Shelf</th><th>Added on</th></tr></thead>
+        <tbody>
+          <?php foreach ($rows as $row): ?>
+            <tr><?php foreach (['id', 'title', 'author', 'isbn', 'category', 'quantity', 'shelf', 'added_on'] as $col): ?><td><?= htmlspecialchars($row[$col]) ?></td><?php endforeach; ?></tr>
+          <?php endforeach; ?>
+        </tbody>
+      </table></div>
+    <?php endif; ?>
+  </div>
+</div>
 <div class="toolbar mb-2">
   <input type="search" id="q" class="form-control grow" placeholder="Search by title or author" aria-label="Search by title or author">
   <select id="cat" class="form-select" aria-label="Category"></select>

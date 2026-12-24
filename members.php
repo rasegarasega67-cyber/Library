@@ -8,7 +8,14 @@ if ($posted) {
     if (!isset($errors['name']) && !preg_match('/^[\p{L}\p{M} .\'-]{2,100}$/u', $data['name'])) $errors['name'] = 'Name can contain only letters, spaces and dots.';
     if (!isset($errors['email']) && !filter_var($data['email'], FILTER_VALIDATE_EMAIL)) $errors['email'] = 'Enter a valid email address.';
     if (!isset($errors['phone']) && !valid_phone($data['phone'])) $errors['phone'] = 'Enter a valid 10-digit mobile number.';
-    if (!$errors) $saved = ['type' => 'member'] + $data;
+    if (!$errors) {
+        require 'db.php';
+        try {
+            run('INSERT INTO members (name, email, phone, joined) VALUES (?, ?, ?, ?)', 'ssss', $data['name'], $data['email'], $data['phone'], date('Y-m-d'));
+        } catch (mysqli_sql_exception $ex) {
+            $errors['db'] = $ex->getCode() === 1062 ? 'A member with this email is already saved.' : 'Could not save the member. Check that MySQL is running.';
+        }
+    }
 }
 include 'includes/header.php';
 include 'includes/navbar.php';

@@ -50,7 +50,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors['added_on'] = 'Enter a valid date that is not in the future.';
         }
     }
-    $success = !$errors;
+    // 3. Save to MySQL with a prepared statement
+    if (!$errors) {
+        require 'db.php';
+        try {
+            $stmt = db()->prepare('INSERT INTO books (title, author, isbn, category, publisher, quantity, shelf, added_on, supplier_phone) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
+            $qty = (int) $data['quantity'];
+            $stmt->bind_param('sssssisss', $data['title'], $data['author'], $data['isbn'], $data['category'], $data['publisher'], $qty, $data['shelf'], $data['added_on'], $data['phone']);
+            $stmt->execute();
+            $success = true;
+        } catch (mysqli_sql_exception $ex) {
+            $dbError = $ex->getCode() === 1062 ? 'A book with this ISBN is already saved.' : 'Could not save the book. Check that MySQL is running and library_db is imported.';
+        }
+    }
     if ($success) {
         $saved = ['type' => 'book', 'title' => $data['title'], 'author' => $data['author'], 'cat' => $data['category'], 'total' => (int) $data['quantity']];
     }
@@ -68,9 +80,13 @@ include 'includes/navbar.php';
         <div class="alert alert-danger">Please correct the fields marked below.</div>
       <?php endif; ?>
 
+      <?php if (!empty($dbError)): ?>
+        <div class="alert alert-danger"><?= htmlspecialchars($dbError) ?></div>
+      <?php endif; ?>
+
       <?php if ($success): ?>
         <div class="card mb-3 border-success">
-          <div class="card-header fw-semibold text-success">Book submitted successfully</div>
+          <div class="card-header fw-semibold text-success">Book saved to the database successfully</div>
           <div class="card-body">
             <table class="table mb-0">
               <?php foreach ($fields as $key => [$label]): ?>

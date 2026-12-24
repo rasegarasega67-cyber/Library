@@ -12,7 +12,17 @@ if ($posted) {
     }
     if (!isset($errors['issue_date']) && $data['issue_date'] > date('Y-m-d')) $errors['issue_date'] = 'Issue date cannot be in the future.';
     if (!isset($errors['issue_date']) && !isset($errors['due_date']) && $data['due_date'] <= $data['issue_date']) $errors['due_date'] = 'Due date must be after the issue date.';
-    if (!$errors) $saved = ['type' => 'issue', 'm' => $data['member'], 'b' => $data['book'], 'issued' => $data['issue_date'], 'due' => $data['due_date']];
+    if (!$errors) {
+        require 'db.php';
+        try {
+            $book = num($data['book']);
+            $row = run('SELECT quantity - (SELECT COUNT(*) FROM issues WHERE book_id = books.id AND returned IS NULL) AS free_copies FROM books WHERE id = ? AND removed = 0', 'i', $book)->get_result()->fetch_assoc();
+            if (!$row || $row['free_copies'] < 1) $errors['book'] = 'No copy of this book is available.';
+            else run('INSERT INTO issues (member_id, book_id, issued, due) VALUES (?, ?, ?, ?)', 'iiss', num($data['member']), $book, $data['issue_date'], $data['due_date']);
+        } catch (mysqli_sql_exception $ex) {
+            $errors['db'] = 'Could not issue the book. Check the member and MySQL.';
+        }
+    }
 }
 include 'includes/header.php';
 include 'includes/navbar.php';

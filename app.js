@@ -1,12 +1,14 @@
-// Demo data kept in the browser. PHP + MySQL will replace this later.
-const SEED = {
- books: [["B001","Let Us C","Yashavant Kanetkar","Programming",5],["B002","Database System Concepts","Silberschatz","Database",3],["B003","Wings of Fire","A.P.J. Abdul Kalam","Biography",4],["B004","HTML and CSS","Jon Duckett","Web",2],["B005","Introduction to Algorithms","Cormen","Programming",6],["B006","Operating System Concepts","Silberschatz","Computer Science",3]].map(([id,title,author,cat,total])=>({id,title,author,cat,total})),
- members: [["M001","Aarav Sharma","aarav@example.com","90000 00001","2026-07-05"],["M002","Priya Nair","priya@example.com","90000 00002","2026-07-12"],["M003","Rohan Das","rohan@example.com","90000 00003","2026-08-01"],["M004","Sneha Iyer","sneha@example.com","90000 00004","2026-09-18"],["M005","Imran Khan","imran@example.com","90000 00005","2026-10-03"]].map(([id,name,email,phone,joined])=>({id,name,email,phone,joined})),
- issues: [["M003","B003","2026-12-18","2027-01-01",""],["M001","B001","2026-12-15","2026-12-29",""],["M004","B004","2026-12-05","2026-12-19",""],["M002","B002","2026-12-02","2026-12-16",""],["M005","B001","2026-12-01","2026-12-15","2026-12-14"]].map(([m,b,issued,due,returned])=>({m,b,issued,due,returned}))
+// Records come from MySQL: PHP prints window.DB, button actions are sent to api.php
+let db = window.DB || { books: [], members: [], issues: [], requests: [] };
+const API = document.body.dataset.member ? "../api.php?as=member" : "api.php?as=admin";
+let saving = 0, queue = Promise.resolve();
+const save = () => {
+  db.issues.forEach((i, n) => i.id = i.id || Date.now() + n);
+  const body = JSON.stringify(db);
+  saving++;
+  queue = queue.then(() => fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body }))
+    .then(r => { if (!r.ok) throw 0; }).catch(() => alert("Could not save to the database. Reload the page and try again.")).finally(() => saving--);
 };
-let db = SEED;
-try { db = JSON.parse(localStorage.getItem("lms")) || SEED; } catch (e) {}
-const save = () => { try { localStorage.setItem("lms", JSON.stringify(db)); } catch (e) {} };
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const iso = d => new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -25,18 +27,6 @@ function toast(msg) { const t = $("toast"); if (!t) return; t.textContent = msg;
 function chips(box, names, current, pick) {
   box.innerHTML = names.map(n => `<button type="button" class="btn btn-sm btn-outline-primary${n === current ? " on" : ""}">${esc(n)}</button>`).join("");
   [...box.children].forEach((el, n) => el.onclick = () => pick(names[n]));
-}
-
-// Add the record PHP has just validated (the token stops a double entry)
-if (window.SAVED && db.token !== SAVED.token) {
-  const { type, token, ...x } = SAVED;
-  if (type === "book") db.books.push({ id: nextId(db.books, "B"), ...x });
-  if (type === "member") db.members.push({ id: nextId(db.members, "M"), ...x, joined: today });
-  if (type === "issue") {
-    if (member(x.m) && !member(x.m).removed && book(x.b) && !book(x.b).removed && free(book(x.b)) > 0) db.issues.push({ ...x, returned: "" });
-    else setTimeout(() => toast("That book or member is not available."));
-  }
-  db.token = token; save();
 }
 
 // Removing is a "soft delete": the record is hidden, so old issue history stays correct
@@ -269,4 +259,18 @@ if ($("issueForm")) {
   $("q").oninput = draw; draw(); ["member", "book"].forEach(id => { if ($(id).dataset.old) $(id).value = $(id).dataset.old; });
   const pre = new URLSearchParams(location.search).get("book");
   if (pre && book(pre) && !book(pre).removed && free(book(pre))) $("book").value = pre;
+}
+
+// Picks up changes made by the other side (admin or member)
+if (window.DB) {
+  let last = JSON.stringify(window.DB);
+  setInterval(async () => {
+    if (saving) return;
+    try {
+      const r = await fetch(API), text = await r.text();
+      if (!r.ok || saving || text === last) return;
+      last = text;
+      dispatchEvent(new StorageEvent("storage", { key: "lms", newValue: text }));
+    } catch (e) {}
+  }, 5000);
 }
