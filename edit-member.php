@@ -1,0 +1,53 @@
+<?php
+$title = 'Edit Member';
+require 'includes/auth.php';
+require 'db.php';
+include 'includes/validate.php';
+
+$id = (int) ($_GET['id'] ?? 0);
+$row = run('SELECT * FROM members WHERE id = ?', 'i', $id)->get_result()->fetch_assoc();
+if (!$row) { flash('danger', 'Member not found.'); header('Location: members.php'); exit; }
+
+$fields = ['name' => 'Full name', 'email' => 'Email', 'phone' => 'Phone'];
+$data = ['name' => $row['name'], 'email' => $row['email'], 'phone' => $row['phone']]; // old values
+
+if ($posted) {
+    $data = required($fields);
+    if (!isset($errors['name']) && !preg_match('/^[\p{L}\p{M} .\'-]{2,100}$/u', $data['name'])) $errors['name'] = 'Name can contain only letters, spaces and dots.';
+    if (!isset($errors['email']) && !filter_var($data['email'], FILTER_VALIDATE_EMAIL)) $errors['email'] = 'Enter a valid email address.';
+    if (!isset($errors['phone']) && !valid_phone($data['phone'])) $errors['phone'] = 'Enter a valid 10-digit mobile number.';
+    if (!token_ok()) $errors['token'] = 'Session expired. Please submit again.';
+    if (!$errors) {
+        try {
+            run('UPDATE members SET name = ?, email = ?, phone = ? WHERE id = ?', 'sssi', $data['name'], $data['email'], $data['phone'], $id);
+            flash('success', 'Member updated successfully.');
+            header('Location: members.php');
+            exit;
+        } catch (mysqli_sql_exception $ex) {
+            $errors['db'] = $ex->getCode() === 1062 ? 'Another member already has this email.' : 'Could not update the member.';
+        }
+    }
+}
+include 'includes/header.php';
+include 'includes/navbar.php';
+?>
+<main class="container py-4">
+  <h1 class="h3 mb-4">Edit Member</h1>
+  <div class="card"><div class="card-body">
+    <?php show_result($fields, $data); ?>
+    <form method="post" action="edit-member.php?id=<?= $id ?>" class="row g-3" novalidate>
+      <input type="hidden" name="token" value="<?= e($_SESSION['token']) ?>">
+      <?php foreach ($fields as $key => $label): ?>
+        <div class="col-md-4">
+          <label class="form-label" for="<?= $key ?>"><?= $label ?> *</label>
+          <input class="form-control" id="<?= $key ?>" name="<?= $key ?>" value="<?= e($data[$key]) ?>">
+        </div>
+      <?php endforeach; ?>
+      <div class="col-12">
+        <button type="submit" class="btn btn-primary">Update member</button>
+        <a class="btn btn-outline-secondary" href="members.php">Cancel</a>
+      </div>
+    </form>
+  </div></div>
+</main>
+<?php include 'includes/footer.php'; ?>

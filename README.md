@@ -5,7 +5,7 @@ PHP, MySQL (mysqli) and Bootstrap project. All data is dummy data.
 ## Run
 1. Copy the project folder into XAMPP `htdocs` as `library`.
 2. Start Apache and MySQL.
-3. In phpMyAdmin, import `library_db.sql`.
+3. In phpMyAdmin, create a database named `library_db`, select it, then import `library_db.sql`.
 4. Open http://localhost/library/login.php
 
 ## Demo login
@@ -13,7 +13,7 @@ PHP, MySQL (mysqli) and Bootstrap project. All data is dummy data.
 - Member: `M001` to `M005`, password `member123`
 
 ## Features
-- `db.php` holds the mysqli connection
-- Add Book, Add Member and Issue Book forms save with prepared statements
-- List pages show records from the database
-- Success or error message after submit
+- Books and Members: add, list, view, edit, delete
+- Delete works only by POST, after a confirmation
+- Prepared statements for insert, update and delete
+- Records with issue or request history cannot be deleted

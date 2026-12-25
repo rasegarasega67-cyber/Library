@@ -1,5 +1,6 @@
 <?php
 $title = 'Issue / Return';
+require 'includes/auth.php';
 include 'includes/validate.php';
 $fields = ['member' => 'Member', 'book' => 'Book', 'issue_date' => 'Issue date', 'due_date' => 'Due date'];
 $data = ['member' => '', 'book' => '', 'issue_date' => date('Y-m-d'), 'due_date' => date('Y-m-d', strtotime('+14 days'))];

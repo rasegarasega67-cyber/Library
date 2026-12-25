@@ -1,6 +1,8 @@
 <?php
 $title = 'Books';
+require 'includes/auth.php';
 require 'db.php';
+require 'includes/actions.php';
 include 'includes/header.php';
 include 'includes/navbar.php';
 
@@ -17,6 +19,7 @@ try {
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
     <h1 class="h3 mb-0">Books</h1><a class="btn btn-primary" href="add-book.php">+ Add Book</a>
   </div>
+<?php show_flash(); ?>
 <div class="card shadow-sm mb-4">
   <div class="card-header fw-semibold">Books saved in database (<?= count($rows) ?>)</div>
   <div class="card-body">
@@ -26,10 +29,10 @@ try {
       <p class="mb-0">No books saved yet.</p>
     <?php else: ?>
       <div class="table-responsive"><table class="table table-hover align-middle mb-0">
-        <thead><tr><th>ID</th><th>Title</th><th>Author</th><th>ISBN</th><th>Category</th><th>Copies</th><th>Shelf</th><th>Added on</th></tr></thead>
+        <thead><tr><th>ID</th><th>Title</th><th>Author</th><th>ISBN</th><th>Category</th><th>Copies</th><th>Shelf</th><th>Added on</th><th>Action</th></tr></thead>
         <tbody>
           <?php foreach ($rows as $row): ?>
-            <tr><?php foreach (['id', 'title', 'author', 'isbn', 'category', 'quantity', 'shelf', 'added_on'] as $col): ?><td><?= htmlspecialchars($row[$col]) ?></td><?php endforeach; ?></tr>
+            <tr><?php foreach (['id', 'title', 'author', 'isbn', 'category', 'quantity', 'shelf', 'added_on'] as $col): ?><td><?= htmlspecialchars($row[$col]) ?></td><?php endforeach; ?><td><?php action_buttons('book', $row['id'], $row['title']); ?></td></tr>
           <?php endforeach; ?>
         </tbody>
       </table></div>

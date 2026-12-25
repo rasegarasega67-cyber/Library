@@ -6,7 +6,7 @@
 <?php if (!empty($_SESSION['admin']) && basename($_SERVER['PHP_SELF']) !== 'login.php') { require_once __DIR__ . '/../db.php'; data_script(); } ?>
 <script src="app.js?v=5"></script>
 <script src="fx.js?v=4"></script>
-<script src="sidebar.js?v=4"></script>
+<script src="sidebar.js?v=5"></script>
 <script src="notify.js?v=7"></script>
 </body>
 </html>
