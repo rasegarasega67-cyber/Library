@@ -28,7 +28,7 @@ try {
     <?php elseif (!$rows): ?>
       <p class="mb-0">No books saved yet.</p>
     <?php else: ?>
-      <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+      <div class="table-responsive"><table class="table table-hover align-middle mb-0 js-table">
         <thead><tr><th>ID</th><th>Title</th><th>Author</th><th>ISBN</th><th>Category</th><th>Copies</th><th>Shelf</th><th>Added on</th><th>Action</th></tr></thead>
         <tbody>
           <?php foreach ($rows as $row): ?>
@@ -54,4 +54,5 @@ try {
   <button type="button" class="btn btn-sm btn-outline-secondary" id="removedList" hidden></button>
 </div><div class="row g-3" id="bookshelf"></div><div class="modal fade" id="bookModal" tabindex="-1" aria-labelledby="mTitle" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h2 class="modal-title h5" id="mTitle"></h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body" id="mBody"></div></div></div></div>
 </main>
+<script src="table-tools.js"></script>
 <?php include 'includes/footer.php'; ?>

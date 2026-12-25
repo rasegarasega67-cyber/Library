@@ -29,7 +29,7 @@ include 'includes/navbar.php';
   </div>
 <div class="mb-3"><div class="card shadow-sm"><div class="card-header fw-semibold">New member</div><div class="card-body"><?php show_result($fields, $data); ?><form id="memberForm" method="post" action="members.php" novalidate class="row g-3"><div class="col-md-4"><label class="form-label" for="name">Full name *</label><input class="form-control" id="name" name="name" value="<?= e($data['name']) ?>" type="text" required></div><div class="col-md-4"><label class="form-label" for="email">Email *</label><input class="form-control" id="email" name="email" value="<?= e($data['email']) ?>" type="email" required></div><div class="col-md-4"><label class="form-label" for="phone">Phone *</label><input class="form-control" id="phone" name="phone" value="<?= e($data['phone']) ?>" type="tel" pattern="[0-9 ]{10,11}" maxlength="11" required></div><div class="col-12"><button type="submit" class="btn btn-primary">Add member</button></div></form></div></div></div><?php show_flash(); ?>
 <div class="card shadow-sm mb-3"><div class="card-header fw-semibold">Members saved in database (<?= count($rows) ?>)</div><div class="card-body"><div class="table-responsive">
-  <table class="table table-hover align-middle mb-0">
+  <table class="table table-hover align-middle mb-0 js-table">
     <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th><th>Action</th></tr></thead>
     <tbody>
       <?php foreach ($rows as $row): ?>
@@ -40,4 +40,5 @@ include 'includes/navbar.php';
 </div></div></div>
 
 </main>
+<script src="table-tools.js"></script>
 <?php include 'includes/footer.php'; ?>

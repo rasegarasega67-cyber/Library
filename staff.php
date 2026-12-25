@@ -33,8 +33,8 @@ include 'includes/navbar.php';
     <?php show_result($fields, $data); if (!$posted && $errors) echo '<div class="alert alert-danger">' . e($errors['db']) . '</div>'; ?>
     <?php staff_form('staff.php', $fields, $roles, $data, 'Add staff'); ?>
   </div></div>
-  <div class="card shadow-sm"><div class="card-header fw-semibold">Staff saved in database (<?= count($rows) ?>)</div><div class="card-body table-responsive">
-    <table class="table table-hover align-middle mb-0">
+  <div class="card shadow-sm"><div class="card-header fw-semibold">Staff saved in database (<?= count($rows) ?>)</div><div class="card-body"><div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 js-table">
       <thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Email</th><th>Phone</th><th>Salary (Rs)</th><th>Action</th></tr></thead>
       <tbody>
         <?php foreach ($rows as $row): ?>
@@ -42,6 +42,7 @@ include 'includes/navbar.php';
         <?php endforeach; ?>
       </tbody>
     </table>
-  </div></div>
+  </div></div></div>
 </main>
+<script src="table-tools.js"></script>
 <?php include 'includes/footer.php'; ?>
