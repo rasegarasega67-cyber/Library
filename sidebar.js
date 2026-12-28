@@ -3,7 +3,7 @@
   const old = document.querySelector("nav.topbar");
   if (!old) return;
   const links = [...old.querySelectorAll(".nav-link")].map(a => ({ href: a.getAttribute("href"), text: (a.querySelector(".sb-text") || a).textContent.trim() }));
-  const theme = old.querySelector("#theme"), out = old.querySelector('a[href^="login"]');
+  const theme = old.querySelector("#theme"), out = old.querySelector('a[href="logout.php"]');
   const ext = location.pathname.endsWith(".php") ? ".php" : ".html";
   const here = location.pathname.split("/").pop() || "index" + ext;
   const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;

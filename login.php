@@ -2,7 +2,6 @@
 $title = 'Admin Login';
 $bodyClass = 'login-bg';
 session_start();
-if (isset($_GET['logout'])) unset($_SESSION['admin']);
 include 'includes/validate.php';
 $fields = ['username' => 'Username'];
 $data = ['username' => ''];
@@ -13,10 +12,19 @@ if ($posted) {
     if ($password === '') $errors['password'] = 'Password is required.';
     elseif (strlen($password) < 6) $errors['password'] = 'Password needs at least 6 characters.';
     if (!$errors) {
-        session_regenerate_id(true);
-        $_SESSION['admin'] = $data['username'];
-        header('Location: index.php');
-        exit;
+        require 'db.php';
+        try {
+            $admin = run('SELECT username, password_hash FROM admins WHERE username = ?', 's', $data['username'])->get_result()->fetch_assoc();
+            if ($admin && password_verify($password, $admin['password_hash'])) {
+                session_regenerate_id(true);
+                $_SESSION['admin'] = $admin['username'];
+                header('Location: index.php');
+                exit;
+            }
+            $errors['login'] = 'Wrong username or password.';
+        } catch (mysqli_sql_exception $ex) {
+            $errors['login'] = 'Database error. Start MySQL and check the admins table.';
+        }
     }
 }
 $choose = !$posted && ($_GET['role'] ?? '') !== 'admin';

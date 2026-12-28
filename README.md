@@ -5,11 +5,11 @@ PHP, MySQL (mysqli) and Bootstrap project. All data is dummy data.
 ## Run
 1. Copy the project folder into XAMPP `htdocs` as `library`.
 2. Start Apache and MySQL.
-3. In phpMyAdmin, create a database named `library_db`, select it, then import `library_db.sql`.
+3. In phpMyAdmin, create a database named `library_db`, select it, then import `library_db.sql`. If it was imported earlier, import only `admins.sql`.
 4. Open http://localhost/library/login.php
 
 ## Demo login
-- Admin: any username (3+ characters) and any password (6+ characters)
+- Admin: no default account. Create one with `C:\xampp\php\php.exe create_admin.php` (run inside the project folder)
 - Member: `M001` to `M005`, password `member123`
 
 ## Features
