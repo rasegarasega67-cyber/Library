@@ -75,7 +75,7 @@ function removedButton(kind, redraw) {
 
 // Dashboard
 if ($("recent")) {
-  let filter = "All";
+  let filter = "All", found = null;
   const L = ["Member","Book","Due date","Status","Action"];
   const days = i => Math.round((new Date(i.due) - new Date(today)) / 864e5);
   const count = (id, end) => {
@@ -89,8 +89,7 @@ if ($("recent")) {
     const avail = total - open.length, good = open.length - over;
     count("s-total", total); count("s-avail", avail); count("s-members", live(db.members).length); count("s-over", over);
     chips($("dfilters"), ["All","Due in 7 days","Overdue"], filter, f => { filter = f; draw(); });
-    const q = $("dq").value.toLowerCase();
-    const list = open.filter(([i]) => (filter === "All" || (filter === "Overdue" ? status(i) === "Overdue" : days(i) >= 0 && days(i) <= 7)) && (member(i.m).name + " " + book(i.b).title).toLowerCase().includes(q))
+    const list = open.filter(([i]) => (filter === "All" || (filter === "Overdue" ? status(i) === "Overdue" : days(i) >= 0 && days(i) <= 7)) && (!found || found.has(i.id)))
       .sort((a, b) => a[0].due.localeCompare(b[0].due));
     $("recent").innerHTML = list.map(([i, n]) => row(L, [esc(member(i.m).name), esc(book(i.b).title), dmy(i.due), badge(status(i)), `<button type="button" class="btn btn-sm btn-success" data-ret="${n}">Return</button>`])).join("") || '<tr><td colspan="5">Nothing to show.</td></tr>';
     const t = total || 1, x = avail / t * 100, y = x + good / t * 100;
@@ -120,8 +119,8 @@ if ($("recent")) {
     if (!confirm(`Return "${book(i.b).title}" from ${member(i.m).name}? Fine: ₹${fine(i)}`)) return;
     i.returned = today; save(); draw(); toast("Book returned");
   };
-  $("overCard").onclick = () => { filter = "Overdue"; $("dq").value = ""; draw(); $("issuedCard").scrollIntoView({ behavior: "smooth", block: "center" }); };
-  $("dq").oninput = draw;
+  $("overCard").onclick = () => { filter = "Overdue"; $("dq").value = ""; $("dq").oninput(); draw(); $("issuedCard").scrollIntoView({ behavior: "smooth", block: "center" }); };
+  liveSearch($("dq"), "search.php?type=issues&q=", ids => { found = ids; draw(); });
   $("export").onclick = () => {
     const cell = v => `"${String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
     const rows = [["Member","Book","Issued","Due","Returned","Status","Fine"], ...db.issues.map(i => [member(i.m).name, book(i.b).title, i.issued, i.due, i.returned, status(i), fine(i)])];
@@ -159,18 +158,19 @@ if ($("bookshelf")) {
     "Other": '<path d="M75 85c-15-12-35-12-48-6v60c13-6 33-6 48 6 15-12 35-12 48-6V79c-13-6-33-6-48 6zv60"/>'
   };
   const color = b => colors[+b.id.slice(1) % colors.length];
-  const cover = b => (b.img ? `<img src="${b.img}" alt="">` : `<svg viewBox="0 0 150 200" fill="none" stroke="#fdf6e3" stroke-width="3" opacity=".75" aria-hidden="true"><g transform="translate(0 28)">${art[b.cat] || art.Other}</g></svg><span class="label"><strong>${esc(b.title)}</strong><small>${esc(b.author)}</small></span>`) + '<span class="spine"></span>';
+  const cover = b => (b.img ? `<img src="${b.img.startsWith("uploads/") && document.body.dataset.member ? "../" : ""}${b.img}" alt="">` : `<svg viewBox="0 0 150 200" fill="none" stroke="#fdf6e3" stroke-width="3" opacity=".75" aria-hidden="true"><g transform="translate(0 28)">${art[b.cat] || art.Other}</g></svg><span class="label"><strong>${esc(b.title)}</strong><small>${esc(b.author)}</small></span>`) + '<span class="spine"></span>';
   let cat = "All", favOnly = false, availOnly = false, openId = "", selecting = false;
   const picked = new Set();
+  let found = null;
   const pick = id => { picked.has(id) ? picked.delete(id) : picked.add(id); draw(); };
   const stars = b => [1,2,3,4,5].map(n => `<button type="button" data-star="${n}" data-id="${b.id}" aria-label="Rate ${n} of 5">${n <= (b.rating || 0) ? "★" : "☆"}</button>`).join("");
   const modal = () => bootstrap.Modal.getOrCreateInstance($("bookModal"));
   const draw = () => {
-    const q = $("q").value.toLowerCase(), by = $("sort").value;
+    const by = $("sort").value;
     const cats = [...new Set(live(db.books).map(b => b.cat))].sort();
     if (cat !== "All" && !cats.includes(cat)) cat = "All";
     $("cat").innerHTML = ["All", ...cats].map(c => `<option value="${esc(c)}"${c === cat ? " selected" : ""}>${c === "All" ? "All categories" : esc(c)}</option>`).join("");
-    const list = live(db.books).filter(b => (cat === "All" || b.cat === cat) && (!favOnly || b.fav) && (!availOnly || free(b)) && (b.title + " " + b.author).toLowerCase().includes(q))
+    const list = live(db.books).filter(b => (cat === "All" || b.cat === cat) && (!favOnly || b.fav) && (!availOnly || free(b)) && (!found || found.has(+b.id.slice(1))))
       .sort((x, y) => by === "title" ? x.title.localeCompare(y.title) : by === "free" ? free(y) - free(x) : x.id.localeCompare(y.id));
     $("count").textContent = `${list.length} of ${live(db.books).length} books`;
     removedButton("books", draw);
@@ -181,7 +181,7 @@ if ($("bookshelf")) {
   const show = id => {
     const b = book(id); openId = id;
     $("mTitle").textContent = b.title;
-    $("mBody").innerHTML = `<div class="row g-3"><div class="col-5"><div class="pic rounded" style="--c:${color(b)}">${cover(b)}</div></div><div class="col-7"><p class="mb-1"><strong>Author:</strong> ${esc(b.author)}</p><p class="mb-1"><strong>Category:</strong> ${esc(b.cat)}</p><p class="mb-1"><strong>Code:</strong> ${b.id}</p><p class="mb-1"><strong>Available:</strong> ${free(b)} of ${b.total}</p><p class="mb-0"><strong>Times borrowed:</strong> ${db.issues.filter(i => i.b === id).length}</p></div></div><label class="form-label mt-3" for="pic">Use your own cover picture</label><input class="form-control" type="file" id="pic" accept="image/*"><div class="d-flex flex-wrap gap-2 mt-3">${free(b) ? `<a class="btn btn-primary" href="issue-return.php?book=${id}">Issue this book</a>` : ""}<button type="button" class="btn btn-outline-danger" data-del="${id}">Delete</button></div>`;
+    $("mBody").innerHTML = `<div class="row g-3"><div class="col-5"><div class="pic rounded" style="--c:${color(b)}">${cover(b)}</div></div><div class="col-7"><p class="mb-1"><strong>Author:</strong> ${esc(b.author)}</p><p class="mb-1"><strong>Category:</strong> ${esc(b.cat)}</p><p class="mb-1"><strong>Code:</strong> ${b.id}</p><p class="mb-1"><strong>Available:</strong> ${free(b)} of ${b.total}</p><p class="mb-0"><strong>Times borrowed:</strong> ${db.issues.filter(i => i.b === id).length}</p></div></div><label class="form-label mt-3" for="pic">Use your own cover picture</label><input class="form-control" type="file" id="pic" accept=".jpg,.jpeg,.png"><div class="d-flex flex-wrap gap-2 mt-3">${free(b) ? `<a class="btn btn-primary" href="issue-return.php?book=${id}">Issue this book</a>` : ""}<button type="button" class="btn btn-outline-danger" data-del="${id}">Delete</button></div>`;
     modal().show();
   };
   $("bookshelf").onclick = e => {
@@ -198,19 +198,20 @@ if ($("bookshelf")) {
     const id = e.target.dataset.del; if (!id) return;
     modal().hide(); removeItems("books", [id], draw);
   };
-  $("mBody").onchange = e => {
+  // The picture is checked and saved by PHP (upload-cover.php)
+  $("mBody").onchange = async e => {
     const file = e.target.files && e.target.files[0]; if (!file) return;
-    const img = new Image(), url = URL.createObjectURL(file);
-    img.onload = () => {
-      const c = document.createElement("canvas"); c.width = 300; c.height = 400;
-      const r = Math.max(300 / img.width, 400 / img.height);
-      c.getContext("2d").drawImage(img, (300 - img.width * r) / 2, (400 - img.height * r) / 2, img.width * r, img.height * r);
-      book(openId).img = c.toDataURL("image/jpeg", .8); URL.revokeObjectURL(url); save(); draw(); show(openId); toast("Cover updated");
-    };
-    img.onerror = () => toast("That file is not a picture.");
-    img.src = url;
+    const target = book(openId), form = new FormData();
+    form.append("id", +openId.slice(1)); form.append("token", $("bookshelf").dataset.token); form.append("cover", file);
+    try {
+      const response = await fetch("upload-cover.php", { method: "POST", body: form });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error);
+      target.img = result.img; draw(); show(target.id); toast("Cover updated");
+    } catch (error) { e.target.value = ""; toast(error.message || "Upload failed."); }
   };
-  $("q").oninput = draw; $("sort").onchange = draw;
+  liveSearch($("q"), "search.php?type=books&q=", ids => { found = ids; draw(); });
+  $("sort").onchange = draw;
   $("favOnly").onclick = () => { favOnly = !favOnly; $("favOnly").classList.toggle("on", favOnly); $("favOnly").setAttribute("aria-pressed", favOnly); draw(); };
   $("availOnly").onclick = () => { availOnly = !availOnly; $("availOnly").classList.toggle("on", availOnly); $("availOnly").setAttribute("aria-pressed", availOnly); draw(); };
   $("view").onclick = () => { const list = $("bookshelf").classList.toggle("list"); $("view").textContent = list ? "Grid view" : "List view"; };
@@ -243,20 +244,20 @@ if ($("members")) {
 // Issue and return
 if ($("issueForm")) {
   const L = ["No.","Member","Book","Issued","Due","Returned","Fine","Status","Action"];
-  let filter = "All";
+  let filter = "All", found = null;
   const draw = () => {
     $("member").innerHTML = '<option value="">Choose...</option>' + live(db.members).map(m => `<option value="${m.id}">${m.id} - ${esc(m.name)}</option>`).join("");
     $("book").innerHTML = '<option value="">Choose...</option>' + live(db.books).map(b => `<option value="${b.id}"${free(b) ? "" : " disabled"}>${b.id} - ${esc(b.title)} (${free(b)} left)</option>`).join("");
     chips($("filters"), ["All","Issued","Overdue","Returned"], filter, f => { filter = f; draw(); });
-    const q = $("q").value.toLowerCase();
-    $("issues").innerHTML = db.issues.map((i, n) => [i, n]).filter(([i]) => (filter === "All" || status(i) === filter) && (member(i.m).name + " " + book(i.b).title).toLowerCase().includes(q))
+    $("issues").innerHTML = db.issues.map((i, n) => [i, n]).filter(([i]) => (filter === "All" || status(i) === filter) && (!found || found.has(i.id)))
       .map(([i, n]) => row(L, [n + 1, esc(member(i.m).name), esc(book(i.b).title), dmy(i.issued), dmy(i.due), dmy(i.returned), "₹" + fine(i), badge(status(i)), i.returned ? '<span class="text-muted">Done</span>' : `<button class="btn btn-sm btn-success" data-ret="${n}">Return</button>`])).join("");
   };
   $("issues").onclick = e => {
     const n = e.target.dataset.ret; if (n === undefined) return;
     db.issues[n].returned = today; save(); draw(); toast("Book returned. Fine: ₹" + fine(db.issues[n]));
   };
-  $("q").oninput = draw; draw(); ["member", "book"].forEach(id => { if ($(id).dataset.old) $(id).value = $(id).dataset.old; });
+  liveSearch($("q"), "search.php?type=issues&q=", ids => { found = ids; draw(); });
+  draw(); ["member", "book"].forEach(id => { if ($(id).dataset.old) $(id).value = $(id).dataset.old; });
   const pre = new URLSearchParams(location.search).get("book");
   if (pre && book(pre) && !book(pre).removed && free(book(pre))) $("book").value = pre;
 }

@@ -1,0 +1,3 @@
+-- Run once in phpMyAdmin (library_db > SQL tab)
+ALTER TABLE members ADD COLUMN IF NOT EXISTS photo VARCHAR(255) NOT NULL DEFAULT '';
+ALTER TABLE staff ADD COLUMN IF NOT EXISTS photo VARCHAR(255) NOT NULL DEFAULT '';

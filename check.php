@@ -1,4 +1,5 @@
 <?php
+require 'includes/auth.php';
 // Open http://localhost/library/check.php to see which files are really running. Delete after use.
 $rows = ['Folder' => __DIR__, 'PHP version' => PHP_VERSION];
 $rows['includes/validate.php'] = is_file(__DIR__ . '/includes/validate.php') ? 'OK' : 'MISSING';

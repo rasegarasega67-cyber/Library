@@ -2,6 +2,7 @@
 $title = 'Edit Member';
 require 'includes/auth.php';
 require 'db.php';
+require 'includes/upload.php';
 include 'includes/validate.php';
 
 $id = (int) ($_GET['id'] ?? 0);
@@ -17,9 +18,14 @@ if ($posted) {
     if (!isset($errors['email']) && !filter_var($data['email'], FILTER_VALIDATE_EMAIL)) $errors['email'] = 'Enter a valid email address.';
     if (!isset($errors['phone']) && !valid_phone($data['phone'])) $errors['phone'] = 'Enter a valid 10-digit mobile number.';
     if (!token_ok()) $errors['token'] = 'Session expired. Please submit again.';
+    $ext = read_photo('photo', $errors);
     if (!$errors) {
         try {
             run('UPDATE members SET name = ?, email = ?, phone = ? WHERE id = ?', 'sssi', $data['name'], $data['email'], $data['phone'], $id);
+            if ($ext && ($photo = save_cover($_FILES['photo'], $ext, 'members'))) {
+                run('UPDATE members SET photo = ? WHERE id = ?', 'si', $photo, $id);
+                remove_photo($row['photo'] ?? '');
+            }
             flash('success', 'Member updated successfully.');
             header('Location: members.php');
             exit;
@@ -35,7 +41,7 @@ include 'includes/navbar.php';
   <h1 class="h3 mb-4">Edit Member</h1>
   <div class="card"><div class="card-body">
     <?php show_result($fields, $data); ?>
-    <form method="post" action="edit-member.php?id=<?= $id ?>" class="row g-3" novalidate>
+    <form method="post" action="edit-member.php?id=<?= $id ?>" class="row g-3" enctype="multipart/form-data" novalidate>
       <input type="hidden" name="token" value="<?= e($_SESSION['token']) ?>">
       <?php foreach ($fields as $key => $label): ?>
         <div class="col-md-4">
@@ -43,6 +49,7 @@ include 'includes/navbar.php';
           <input class="form-control" id="<?= $key ?>" name="<?= $key ?>" value="<?= e($data[$key]) ?>">
         </div>
       <?php endforeach; ?>
+      <?php photo_input('Member photo'); ?>
       <div class="col-12">
         <button type="submit" class="btn btn-primary">Update member</button>
         <a class="btn btn-outline-secondary" href="members.php">Cancel</a>

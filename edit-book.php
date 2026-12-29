@@ -6,6 +6,7 @@ include 'includes/validate.php';
 include 'includes/book-rules.php';
 
 require 'db.php';
+require 'includes/upload.php';
 
 $id = (int) ($_GET['id'] ?? 0);
 $row = run('SELECT * FROM books WHERE id = ?', 'i', $id)->get_result()->fetch_assoc();
@@ -20,6 +21,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     check_book($fields, $categories, $data, $errors);
     if (!token_ok()) $dbError = 'Session expired. Please submit again.';
 
+    $ext = read_photo('photo', $errors);
+
     if (!$errors && empty($dbError)) {
         try {
             // Copies cannot go below the number currently issued
@@ -29,6 +32,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 run('UPDATE books SET title = ?, author = ?, isbn = ?, category = ?, publisher = ?, quantity = ?, shelf = ?, added_on = ?, supplier_phone = ? WHERE id = ?',
                     'sssssisssi', $data['title'], $data['author'], $data['isbn'], $data['category'], $data['publisher'], (int) $data['quantity'], $data['shelf'], $data['added_on'], $data['phone'], $id);
+                if ($ext && ($img = save_cover($_FILES['photo'], $ext))) {
+                    run('UPDATE books SET img = ? WHERE id = ?', 'si', $img, $id);
+                    remove_photo($row['img']);
+                }
                 flash('success', 'Book updated successfully.');
                 header('Location: books.php');
                 exit;
@@ -58,7 +65,7 @@ include 'includes/navbar.php';
       <div class="card">
         <div class="card-header fw-semibold">Book details</div>
         <div class="card-body">
-          <form id="editForm" class="row g-3" method="post" action="edit-book.php?id=<?= $id ?>" novalidate>
+          <form id="editForm" class="row g-3" method="post" action="edit-book.php?id=<?= $id ?>" enctype="multipart/form-data" novalidate>
             <input type="hidden" name="token" value="<?= htmlspecialchars($_SESSION['token']) ?>">
             <?php foreach ($fields as $key => [$label, $type, $col]):
               $invalid = isset($errors[$key]) ? ' is-invalid' : ''; ?>
@@ -77,6 +84,8 @@ include 'includes/navbar.php';
                 <div class="invalid-feedback"><?= htmlspecialchars($errors[$key] ?? '') ?></div>
               </div>
             <?php endforeach; ?>
+            <?php photo_input('Book cover'); ?>
+            <?php if (!empty($errors['photo'])): ?><div class="col-12 text-danger"><?= htmlspecialchars($errors['photo']) ?></div><?php endif; ?>
             <div class="col-12 d-flex flex-column flex-sm-row gap-2">
               <button type="submit" class="btn btn-primary">Update book</button>
               <a class="btn btn-outline-secondary" href="books.php">Cancel</a>

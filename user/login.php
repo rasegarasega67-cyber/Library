@@ -43,3 +43,4 @@ include 'includes/header.php';
   </form>
 </main>
 <?php include 'includes/footer.php'; ?>
+<script src="../eye.js?v=1"></script>

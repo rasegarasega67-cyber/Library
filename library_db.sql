@@ -28,7 +28,7 @@ SET time_zone = "+00:00";
 --
 
 CREATE TABLE `books` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `title` varchar(150) NOT NULL,
   `author` varchar(100) NOT NULL,
   `isbn` varchar(17) NOT NULL,
@@ -64,7 +64,7 @@ INSERT INTO `books` (`id`, `title`, `author`, `isbn`, `category`, `publisher`, `
 --
 
 CREATE TABLE `issues` (
-  `id` bigint(20) NOT NULL,
+  `id` bigint(20) NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `member_id` int(11) NOT NULL,
   `book_id` int(11) NOT NULL,
   `issued` date NOT NULL,
@@ -91,7 +91,7 @@ INSERT INTO `issues` (`id`, `member_id`, `book_id`, `issued`, `due`, `returned`)
 --
 
 CREATE TABLE `members` (
-  `id` int(11) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `name` varchar(100) NOT NULL,
   `email` varchar(100) NOT NULL,
   `phone` varchar(11) NOT NULL,
@@ -118,7 +118,7 @@ INSERT INTO `members` (`id`, `name`, `email`, `phone`, `joined`, `removed`) VALU
 --
 
 CREATE TABLE `requests` (
-  `id` bigint(20) NOT NULL,
+  `id` bigint(20) NOT NULL PRIMARY KEY,
   `member_id` int(11) NOT NULL,
   `book_id` int(11) NOT NULL,
   `requested` date NOT NULL,
@@ -135,14 +135,12 @@ CREATE TABLE `requests` (
 -- Indexes for table `books`
 --
 ALTER TABLE `books`
-  ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `isbn` (`isbn`);
 
 --
 -- Indexes for table `issues`
 --
 ALTER TABLE `issues`
-  ADD PRIMARY KEY (`id`),
   ADD KEY `member_id` (`member_id`),
   ADD KEY `book_id` (`book_id`);
 
@@ -150,38 +148,14 @@ ALTER TABLE `issues`
 -- Indexes for table `members`
 --
 ALTER TABLE `members`
-  ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `email` (`email`);
 
 --
 -- Indexes for table `requests`
 --
 ALTER TABLE `requests`
-  ADD PRIMARY KEY (`id`),
   ADD KEY `member_id` (`member_id`),
   ADD KEY `book_id` (`book_id`);
-
---
--- AUTO_INCREMENT for dumped tables
---
-
---
--- AUTO_INCREMENT for table `books`
---
-ALTER TABLE `books`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
-
---
--- AUTO_INCREMENT for table `issues`
---
-ALTER TABLE `issues`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
-
---
--- AUTO_INCREMENT for table `members`
---
-ALTER TABLE `members`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- Constraints for dumped tables
@@ -220,3 +194,7 @@ CREATE TABLE IF NOT EXISTS admins (
   username VARCHAR(50) NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL
 );
+
+-- Photo columns
+ALTER TABLE members ADD COLUMN IF NOT EXISTS photo VARCHAR(255) NOT NULL DEFAULT '';
+ALTER TABLE staff ADD COLUMN IF NOT EXISTS photo VARCHAR(255) NOT NULL DEFAULT '';

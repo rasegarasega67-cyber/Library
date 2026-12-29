@@ -17,3 +17,6 @@ PHP, MySQL (mysqli) and Bootstrap project. All data is dummy data.
 - Delete works only by POST, after a confirmation
 - Prepared statements for insert, update and delete
 - Records with issue or request history cannot be deleted
+- Book search on the Books page with fetch and PHP (`search.php`), without reloading
+- Book cover upload: JPG or PNG under 2 MB, saved in `uploads/covers/`
+- Search and upload require admin login (`includes/auth.php`)

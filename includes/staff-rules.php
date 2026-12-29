@@ -16,7 +16,7 @@ function check_staff($fields, $roles) {
 }
 // The form used by both pages
 function staff_form($action, $fields, $roles, $data, $button) { ?>
-    <form method="post" action="<?= e($action) ?>" class="row g-3" novalidate>
+    <form method="post" action="<?= e($action) ?>" class="row g-3" enctype="multipart/form-data" novalidate>
       <input type="hidden" name="token" value="<?= e($_SESSION['token']) ?>">
       <?php foreach ($fields as $key => $label): ?>
         <div class="col-md-3">
@@ -31,6 +31,7 @@ function staff_form($action, $fields, $roles, $data, $button) { ?>
           <?php endif; ?>
         </div>
       <?php endforeach; ?>
+      <?php photo_input('Staff photo'); ?>
       <div class="col-12"><button type="submit" class="btn btn-primary"><?= e($button) ?></button></div>
     </form>
 <?php }

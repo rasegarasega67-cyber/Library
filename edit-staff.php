@@ -2,6 +2,7 @@
 $title = 'Edit Staff';
 require 'includes/auth.php';
 require 'db.php';
+require 'includes/upload.php';
 include 'includes/validate.php';
 include 'includes/staff-rules.php';
 
@@ -12,9 +13,14 @@ if (!$row) { flash('danger', 'Staff not found.'); header('Location: staff.php');
 $data = $row; // old values
 if ($posted) {
     $data = check_staff($fields, $roles);
+    $ext = read_photo('photo', $errors);
     if (!$errors) {
         try {
             run('UPDATE staff SET name = ?, role = ?, email = ?, phone = ?, salary = ? WHERE id = ?', 'ssssii', $data['name'], $data['role'], $data['email'], $data['phone'], (int) $data['salary'], $id);
+            if ($ext && ($photo = save_cover($_FILES['photo'], $ext, 'staff'))) {
+                run('UPDATE staff SET photo = ? WHERE id = ?', 'si', $photo, $id);
+                remove_photo($row['photo'] ?? '');
+            }
             flash('success', 'Staff updated successfully.');
             header('Location: staff.php');
             exit;

@@ -46,10 +46,6 @@
   calm.addEventListener("change", run); size(); run();
 
   if (login) {
-    const pass = $("password"), show = document.createElement("button");
-    show.type = "button"; show.className = "btn btn-link btn-sm p-0 mb-3"; show.textContent = "Show password";
-    show.onclick = () => { const on = pass.type === "password"; pass.type = on ? "text" : "password"; show.textContent = on ? "Hide password" : "Show password"; };
-    pass.after(show);
     return;
   }
 
@@ -118,6 +114,18 @@
     col.insertAdjacentHTML("afterend", `<div class="col-8 col-sm-5 col-lg-3"><div class="preview shadow"><span class="spine"></span><small id="pCat"></small><strong id="pTitle"></strong><em id="pAuthor"></em></div><p class="text-center small mt-2">Live cover preview</p></div>`);
     const draw = () => { const f = form.elements; $("pTitle").textContent = f.title.value || "Book title"; $("pAuthor").textContent = f.author.value || "Author name"; $("pCat").textContent = f.category.value || "Category"; };
     form.addEventListener("input", draw); form.addEventListener("reset", () => setTimeout(draw)); draw();
+
+    // Show the cover picture inside the side preview: the saved one, or the one just chosen
+    const box = col.nextElementSibling.querySelector(".preview");
+    const show = src => {
+      box.querySelector("img")?.remove();
+      if (src) box.insertAdjacentHTML("beforeend", `<img src="${src}" alt="Book cover">`);
+    };
+    show(form.dataset.cover);
+    $("cover").onchange = () => {
+      const file = $("cover").files[0];
+      show(file && /\.(jpe?g|png)$/i.test(file.name) && file.size < 2 * 1024 * 1024 ? URL.createObjectURL(file) : "");
+    };
   }
 
   // Cards fade in as they scroll into view

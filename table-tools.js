@@ -4,12 +4,12 @@ document.querySelectorAll("table.js-table").forEach(table => {
   const body = table.tBodies[0];
   const rows = [...body.rows];
   const headers = [...table.tHead.rows[0].cells];
-  let page = 1, column = -1, ascending = true;
+  let page = 1, column = -1, ascending = true, ids = null;
 
   const search = document.createElement("input");
   search.type = "search";
   search.className = "form-control mb-3";
-  search.placeholder = "Type to search...";
+  search.placeholder = table.dataset.server ? "Search " + table.dataset.server + "..." : "Type to search...";
   search.setAttribute("aria-label", "Search this table");
 
   const pager = document.createElement("div");
@@ -34,7 +34,8 @@ document.querySelectorAll("table.js-table").forEach(table => {
 
   function draw() {
     const word = search.value.trim().toLowerCase();
-    const found = rows.filter(row => text(row).includes(word));
+    // Server search: keep the rows PHP returned. Other tables filter in the browser
+    const found = rows.filter(row => table.dataset.server ? !ids || ids.has(+row.dataset.id) : text(row).includes(word));
     if (column >= 0) {
       found.sort((a, b) => a.cells[column].textContent.localeCompare(b.cells[column].textContent, undefined, { numeric: true }) * (ascending ? 1 : -1));
     }
@@ -74,6 +75,10 @@ document.querySelectorAll("table.js-table").forEach(table => {
     };
   });
 
-  search.oninput = () => { page = 1; draw(); };
+  if (table.dataset.server) {
+    liveSearch(search, `search.php?type=${table.dataset.server}&q=`, result => { ids = result; page = 1; draw(); });
+  } else {
+    search.oninput = () => { page = 1; draw(); };
+  }
   draw();
 });

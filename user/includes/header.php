@@ -6,6 +6,7 @@
 <title><?= e($title) ?> | Central Library</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="user.css?v=8" rel="stylesheet">
+<script src="../search.js"></script>
 </head>
 <body class="<?= empty($_SESSION['member']) ? 'gate-page' : '' ?>"<?php if (!empty($_SESSION['member'])): ?> data-member="<?= e($_SESSION['member']) ?>"<?php endif; ?>>
 <?php if (!empty($_SESSION['member'])): $here = basename($_SERVER['PHP_SELF']); ?>

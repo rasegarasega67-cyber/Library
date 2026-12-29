@@ -145,6 +145,10 @@ main { padding-bottom:4.5rem !important; }
 @keyframes rise { from { opacity:0; transform:translateY(24px); } }
 .preview { position:relative; aspect-ratio:3/4; border-radius:6px 14px 14px 6px; padding:1.2rem 1rem 1rem 1.6rem; display:flex; flex-direction:column; justify-content:space-between; color:#fff; background:linear-gradient(150deg,#176b63,#0d3533); overflow-wrap:anywhere; }
 .preview strong { font:700 1.3rem Georgia,serif; }
+/* With a picture, the preview takes the shape of the picture, so nothing is cut */
+.preview:has(img) { aspect-ratio:auto; display:block; padding:0; background:none; }
+.preview:has(img) > :not(img) { display:none; }
+.preview img { display:block; width:100%; height:auto; border-radius:inherit; }
 .preview .spine { position:absolute; inset:0 auto 0 0; width:12px; background:rgba(0,0,0,.3); }
 @media (prefers-reduced-motion:reduce) { .hero,.login-card { animation:none; } }
 

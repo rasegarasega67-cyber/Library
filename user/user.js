@@ -38,9 +38,10 @@
     history: () => { const done = mine().filter(i => i.returned); return done.length ? `<table class="table mb-0"><thead><tr><th>Book</th><th>Issued</th><th>Returned</th></tr></thead><tbody>${done.map(i => `<tr><td>${esc(book(i.b).title)}</td><td>${dmy(i.issued)}</td><td>${dmy(i.returned)}</td></tr>`).join("")}</tbody></table>` : "<p class='mb-0'>Returned books will appear here.</p>"; }
   };
 
+  let found = null;
   const catalog = () => {
-    const q = $("find").value.trim().toLowerCase(), c = $("cat").value, only = $("onlyFree").checked, by = $("sort").value;
-    const list = live(db.books).filter(b => (!c || b.cat === c) && (!only || free(b) > 0) && `${b.title} ${b.author} ${b.cat}`.toLowerCase().includes(q))
+    const c = $("cat").value, only = $("onlyFree").checked, by = $("sort").value;
+    const list = live(db.books).filter(b => (!c || b.cat === c) && (!only || free(b) > 0) && (!found || found.has(+b.id.slice(1))))
       .sort((x, y) => by === "popular" ? borrowed(y.id) - borrowed(x.id) : x[by].localeCompare(y[by]));
     $("resultCount").textContent = `${list.length} book(s) found`;
     $("chips").innerHTML = ["", ...new Set(live(db.books).map(b => b.cat))].map(x => `<button type="button" data-chip="${esc(x)}"${x === c ? ' class="on"' : ""} aria-pressed="${x === c}">${esc(x || "All subjects")}<span>${live(db.books).filter(b => !x || b.cat === x).length}</span></button>`).join("");
@@ -81,7 +82,9 @@
     $("cat").innerHTML = '<option value="">All subjects</option>' + cats.map(c => `<option>${esc(c)}</option>`).join("");
     $("find").value = params.get("q") || "";
     if (cats.includes(params.get("cat"))) $("cat").value = params.get("cat");
-    ["find", "cat", "onlyFree", "sort"].forEach(id => $(id).addEventListener("input", catalog));
+    liveSearch($("find"), "search.php?q=", ids => { found = ids; catalog(); });
+    if ($("find").value) $("find").oninput();   // word sent from the home page
+    ["cat", "onlyFree", "sort"].forEach(id => $(id).addEventListener("input", catalog));
   }
   if ($("barcode")) $("barcode").style.background = "repeating-linear-gradient(90deg,#111 0 2px,#fff 2px 5px,#111 5px 9px,#fff 9px 11px,#111 11px 12px,#fff 12px 17px)";
 
@@ -89,7 +92,7 @@
     const hit = s => e.target.closest(s);
     if (hit("[data-close]") || e.target === $("bookBox")) return $("bookBox").close();
     if (hit("[data-chip]")) { const x = hit("[data-chip]").dataset.chip; $("cat").value = x; catalog(); return document.querySelector(`[data-chip="${CSS.escape(x)}"]`).focus(); }
-    if (hit("[data-reset]")) { $("find").value = $("cat").value = ""; $("onlyFree").checked = false; return catalog(); }
+    if (hit("[data-reset]")) { $("find").value = $("cat").value = ""; $("onlyFree").checked = false; $("find").oninput(); return catalog(); }
     if (hit("[data-view]")) { const v = hit("[data-view]").dataset.view; $("catalog").classList.toggle("as-list", v === "list"); document.querySelectorAll("[data-view]").forEach(x => { x.classList.toggle("on", x.dataset.view === v); x.setAttribute("aria-pressed", x.dataset.view === v); }); return; }
     if (hit("[data-open]")) return details(hit("[data-open]").dataset.open);
     if (hit("[data-tab]")) { tab = hit("[data-tab]").dataset.tab; document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x.dataset.tab === tab)); return draw(); }

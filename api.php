@@ -15,7 +15,7 @@ try {
         if (!is_array($in)) { http_response_code(400); exit('{}'); }
         db()->begin_transaction();
         if ($admin) {
-            foreach ($in['books'] as $b) run('UPDATE books SET removed = ?, fav = ?, rating = ?, img = ? WHERE id = ?', 'iiisi', (int) !empty($b['removed']), (int) !empty($b['fav']), (int) ($b['rating'] ?? 0), $b['img'] ?? '', num($b['id']));
+            foreach ($in['books'] as $b) run('UPDATE books SET removed = ?, fav = ?, rating = ? WHERE id = ?', 'iiii', (int) !empty($b['removed']), (int) !empty($b['fav']), (int) ($b['rating'] ?? 0), num($b['id']));
             foreach ($in['members'] as $m) run('UPDATE members SET removed = ? WHERE id = ?', 'ii', (int) !empty($m['removed']), num($m['id']));
             foreach ($in['issues'] as $i) run('INSERT INTO issues (id, member_id, book_id, issued, due, returned) VALUES (?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE returned = COALESCE(returned, VALUES(returned))',
                 'iiisss', (int) $i['id'], num($i['m']), num($i['b']), $i['issued'], $i['due'], $i['returned'] ?: null);

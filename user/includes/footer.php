@@ -13,8 +13,8 @@
 <div class="toast-box" id="toast" role="status" aria-live="polite"></div>
 <?php if (!empty($_SESSION['member'])): ?>
 <?php require_once __DIR__ . '/../../db.php'; data_script($_SESSION['member']); ?>
-<script src="../app.js?v=5"></script>
-<script src="user.js?v=8"></script>
+<script src="../app.js?v=7"></script>
+<script src="user.js?v=9"></script>
 <script src="live.js?v=7"></script>
 <?php endif; ?>
 </body>
