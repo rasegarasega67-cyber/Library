@@ -1,5 +1,6 @@
 <?php
 // Admin-only pages: must run before any form is processed
+date_default_timezone_set('Asia/Kolkata');
 if (session_status() === PHP_SESSION_NONE) session_start();
 if (empty($_SESSION['admin'])) { header('Location: login.php'); exit; }
 if (empty($_SESSION['token'])) $_SESSION['token'] = bin2hex(random_bytes(16));

@@ -7,7 +7,7 @@
   const ext = location.pathname.endsWith(".php") ? ".php" : ".html";
   const here = location.pathname.split("/").pop() || "index" + ext;
   const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-  const icons = { index: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", books: "M5 4v16M9 4v16M14 5l5 14", "add-book": "M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM12 8v7M8.5 11.5h7", members: "M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM3 20c0-7 12-7 12 0M16 5a3 3 0 010 6M18 14c2 1 3 3 3 6", "issue-return": "M5 8h13l-3-3M19 16H6l3 3", staff: "M4 7h16v13H4zM9 7V4h6v3M12 12a2 2 0 100-.01M8 18c0-4 8-4 8 0" };
+  const icons = { index: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", books: "M5 4v16M9 4v16M14 5l5 14", "add-book": "M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM12 8v7M8.5 11.5h7", members: "M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM3 20c0-7 12-7 12 0M16 5a3 3 0 010 6M18 14c2 1 3 3 3 6", "issue-return": "M5 8h13l-3-3M19 16H6l3 3", overdue: "M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 3", staff: "M4 7h16v13H4zM9 7V4h6v3M12 12a2 2 0 100-.01M8 18c0-4 8-4 8 0" };
   const nav = document.createElement("nav");
   nav.id = "cs"; nav.className = "navbar navbar-expand-lg"; nav.setAttribute("aria-label", "Main menu");
   nav.innerHTML = `<div class="cs-top"><a class="cs-brand" href="index${ext}"><span class="cs-hide">Library</span></a>
@@ -28,9 +28,9 @@
   const update = () => {
     if (typeof db === "undefined") return;
     const over = db.issues.filter(i => status(i) === "Overdue").length;
-    [["books", live(db.books).length], ["members", live(db.members).length], ["issue-return", over]].forEach(([k, n]) => {
+    [["books", live(db.books).length], ["members", live(db.members).length], ["issue-return", over], ["overdue", over]].forEach(([k, n]) => {
       const e = q(`[data-count="${k}"]`); if (!e) return;
-      e.textContent = n; e.hidden = !n; e.classList.toggle("warn", k === "issue-return");
+      e.textContent = n; e.hidden = !n; e.classList.toggle("warn", k === "issue-return" || k === "overdue");
     });
     q("#csRecent").innerHTML = db.issues.filter(i => !i.returned).sort((a, b) => b.issued.localeCompare(a.issued)).slice(0, 5)
       .map(i => `<a href="books${ext}?q=${encodeURIComponent(book(i.b).title)}" title="${esc(member(i.m).name)}"><i class="${status(i) === "Overdue" ? "warn" : ""}"></i>${esc(book(i.b).title)}</a>`).join("") || "<small>Nothing issued</small>";

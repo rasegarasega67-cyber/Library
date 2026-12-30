@@ -87,7 +87,7 @@ if ($("recent")) {
     const open = db.issues.map((i, n) => [i, n]).filter(([i]) => !i.returned);
     const total = live(db.books).reduce((n, b) => n + b.total, 0), over = open.filter(([i]) => status(i) === "Overdue").length;
     const avail = total - open.length, good = open.length - over;
-    count("s-total", total); count("s-avail", avail); count("s-members", live(db.members).length); count("s-over", over);
+    count("s-books", live(db.books).length); count("s-total", total); count("s-avail", avail); count("s-members", live(db.members).length); count("s-over", over);
     chips($("dfilters"), ["All","Due in 7 days","Overdue"], filter, f => { filter = f; draw(); });
     const list = open.filter(([i]) => (filter === "All" || (filter === "Overdue" ? status(i) === "Overdue" : days(i) >= 0 && days(i) <= 7)) && (!found || found.has(i.id)))
       .sort((a, b) => a[0].due.localeCompare(b[0].due));

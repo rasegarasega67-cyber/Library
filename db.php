@@ -5,7 +5,10 @@ if (!function_exists('db')) {
         static $conn = null;
         if (!$conn) {
             mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-            $conn = new mysqli('localhost', 'root', '', 'library_db', 3306);
+            // Live hosting: put the real details in db-config.php (never pushed to GitHub)
+            $c = is_file(__DIR__ . '/db-config.php') ? require __DIR__ . '/db-config.php'
+                : ['localhost', 'root', '', 'library_db'];
+            $conn = new mysqli($c[0], $c[1], $c[2], $c[3], 3306);
             $conn->set_charset('utf8mb4');
         }
         return $conn;

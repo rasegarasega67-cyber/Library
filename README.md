@@ -13,6 +13,7 @@ PHP, MySQL (mysqli) and Bootstrap project. All data is dummy data.
 - Member: `M001` to `M005`, password `member123`
 
 ## Features
+- Overdue books list with days late and fine (`overdue.php`)
 - Books and Members: add, list, view, edit, delete
 - Delete works only by POST, after a confirmation
 - Prepared statements for insert, update and delete
