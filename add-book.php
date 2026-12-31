@@ -12,6 +12,7 @@ $success = false;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     check_book($fields, $categories, $data, $errors);
+    if (!token_ok()) $errors['token'] = $dbError = 'Session expired. Please submit again.';
 
     // Cover picture is optional
     $file = $_FILES['cover'] ?? null;
@@ -70,14 +71,20 @@ include 'includes/navbar.php';
                 <tr><th><?= $label ?></th><td class="text-break"><?= htmlspecialchars($data[$key]) ?></td></tr>
               <?php endforeach; ?>
             </table>
+            <div class="d-flex flex-column flex-sm-row gap-2 mt-3">
+              <a class="btn btn-primary" href="books.php">&larr; Back to Books</a>
+              <a class="btn btn-outline-secondary" href="add-book.php">Add another book</a>
+            </div>
           </div>
         </div>
       <?php endif; ?>
 
+      <?php if (!$success): ?>
       <div class="card">
         <div class="card-header fw-semibold">Book details</div>
         <div class="card-body">
-          <form id="bookForm" data-cover="<?= htmlspecialchars($success ? ($img ?? '') : '') ?>" class="row g-3" method="post" action="add-book.php" enctype="multipart/form-data" novalidate>
+          <form id="bookForm" class="row g-3" method="post" action="add-book.php" enctype="multipart/form-data" novalidate>
+            <input type="hidden" name="token" value="<?= htmlspecialchars($_SESSION['token']) ?>">
             <?php foreach ($fields as $key => [$label, $type, $col]):
               $invalid = isset($errors[$key]) ? ' is-invalid' : ''; ?>
               <div class="<?= $col ?>">
@@ -107,8 +114,12 @@ include 'includes/navbar.php';
           </form>
         </div>
       </div>
+      <?php endif; ?>
 
     </div>
+    <?php if ($success && !empty($img)): ?>
+      <div class="col-8 col-sm-5 col-lg-3"><?php side_photo($img, 'Book cover'); ?></div>
+    <?php endif; ?>
   </div>
 </main>
 <?php include 'includes/footer.php'; ?>

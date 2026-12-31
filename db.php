@@ -24,6 +24,11 @@ if (!function_exists('db')) {
     function code($letter, $id) { return $letter . str_pad($id, 3, '0', STR_PAD_LEFT); }
     function num($code) { return (int) substr((string) $code, 1); }
 
+    // False once the admin has removed or deleted the member
+    function member_active($code) {
+        return (bool) run('SELECT 1 FROM members WHERE id = ? AND removed = 0', 'i', num($code))->get_result()->fetch_row();
+    }
+
     // Members get no other member's contact details or requests
     function load_data($member = null) {
         $data = ['books' => [], 'members' => [], 'issues' => [], 'requests' => []];

@@ -4,6 +4,8 @@ document.querySelectorAll("table.js-table").forEach(table => {
   const body = table.tBodies[0];
   const rows = [...body.rows];
   const headers = [...table.tHead.rows[0].cells];
+  // Column names for the card layout on phones
+  rows.forEach(row => [...row.cells].forEach((cell, i) => cell.dataset.label = headers[i].textContent));
   let page = 1, column = -1, ascending = true, ids = null;
 
   const search = document.createElement("input");
@@ -35,7 +37,7 @@ document.querySelectorAll("table.js-table").forEach(table => {
   function draw() {
     const word = search.value.trim().toLowerCase();
     // Server search: keep the rows PHP returned. Other tables filter in the browser
-    const found = rows.filter(row => table.dataset.server ? !ids || ids.has(+row.dataset.id) : text(row).includes(word));
+    const found = rows.filter(row => !("removed" in row.dataset)).filter(row => table.dataset.server ? !ids || ids.has(+row.dataset.id) : text(row).includes(word));
     if (column >= 0) {
       found.sort((a, b) => a.cells[column].textContent.localeCompare(b.cells[column].textContent, undefined, { numeric: true }) * (ascending ? 1 : -1));
     }
@@ -74,6 +76,18 @@ document.querySelectorAll("table.js-table").forEach(table => {
       draw();
     };
   });
+
+  // A book removed from or restored to the shelf leaves or rejoins the table
+  if (table.dataset.server === "books") {
+    addEventListener("books-changed", () => {
+      rows.forEach(row => {
+        const b = db.books.find(x => +x.id.slice(1) === +row.dataset.id);
+        if (b) b.removed ? row.dataset.removed = "" : delete row.dataset.removed;
+      });
+      document.getElementById("savedCount").textContent = rows.filter(row => !("removed" in row.dataset)).length;
+      draw();
+    });
+  }
 
   if (table.dataset.server) {
     liveSearch(search, `search.php?type=${table.dataset.server}&q=`, result => { ids = result; page = 1; draw(); });

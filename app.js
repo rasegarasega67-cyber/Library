@@ -57,7 +57,7 @@ function removeItems(kind, ids, redraw) {
   const m = dialog(ok.length ? `Remove ${ok.length} ${ok.length === 1 ? kind.slice(0, -1) : kind}?` : "Cannot remove",
     why + (ok.length ? names(ok) + '<p class="small text-muted">You can restore them later.</p><div class="d-flex justify-content-end gap-2"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-danger" id="yesRemove">Remove</button></div>' : ""));
   if (ok.length) $("yesRemove").onclick = () => {
-    const set = v => { ok.forEach(x => x.removed = v); save(); redraw(); dispatchEvent(new Event("submit")); };
+    const set = v => { ok.forEach(x => x.removed = v); save(); redraw(); dispatchEvent(new Event("submit")); if (kind === "books") dispatchEvent(new Event("books-changed")); };
     set(true); m.hide(); undoBar(`${ok.length} removed`, () => set(false));
   };
 }
@@ -68,7 +68,7 @@ function removedButton(kind, redraw) {
     const m = dialog(`Removed ${kind}`, gone.map(x => `<div class="d-flex justify-content-between align-items-center border-bottom py-2"><span>${esc(label(x))} (${x.id})</span><button type="button" class="btn btn-sm btn-outline-primary" data-back="${x.id}">Restore</button></div>`).join(""));
     $("askBody").onclick = e => {
       const id = e.target.dataset.back; if (!id) return;
-      db[kind].find(x => x.id === id).removed = false; save(); redraw(); m.hide(); toast("Restored"); dispatchEvent(new Event("submit"));
+      db[kind].find(x => x.id === id).removed = false; save(); redraw(); m.hide(); toast("Restored"); dispatchEvent(new Event("submit")); if (kind === "books") dispatchEvent(new Event("books-changed"));
     };
   };
 }
@@ -127,10 +127,6 @@ if ($("recent")) {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["\ufeff" + rows.map(r => r.map(cell).join(",")).join("\n")], { type: "text/csv" }));
     a.download = "library-issues.csv"; a.click(); toast("CSV downloaded");
-  };
-  $("reset").onclick = () => {
-    if (!confirm("Delete your changes and restore the sample data?")) return;
-    try { localStorage.removeItem("lms"); } catch (e) {} location.reload();
   };
   const tick = () => { const d = new Date(), h = d.getHours(); $("greet").textContent = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"; $("clock").textContent = d.toLocaleString("en-IN", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); };
   tick(); setInterval(tick, 30000); draw();
@@ -269,6 +265,7 @@ if (window.DB) {
     if (saving) return;
     try {
       const r = await fetch(API), text = await r.text();
+      if (r.status === 403 && document.body.dataset.member) return location.reload();
       if (!r.ok || saving || text === last) return;
       last = text;
       dispatchEvent(new StorageEvent("storage", { key: "lms", newValue: text }));

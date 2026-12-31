@@ -116,3 +116,7 @@ body.gate-page { background:linear-gradient(135deg,#061f1e,#0d4a47 60%,#123a36) 
 .empty { text-align:center; padding:2.5rem 1rem; }
 @media (max-width:575.98px) { .as-list .item { grid-template-columns:80px minmax(0,1fr); } .as-list .open { grid-row:1 / 5; } .as-list .item > div { grid-column:2; grid-row:4; } }
 @media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
+/* Uploaded covers and member photo */
+.cover.pic, .loan .cover.pic, .as-list .cover.pic { padding:0; background:#eef1f0; }
+.cover.pic img { width:100%; height:100%; object-fit:contain; }
+.idphoto { width:96px; height:96px; object-fit:cover; border-radius:10px; border:3px solid #fff; }

@@ -30,19 +30,19 @@ include 'includes/navbar.php';
     <?php elseif (!$rows): ?>
       <p class="mb-0">No overdue books.</p>
     <?php else: ?>
-      <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+      <div class="table-responsive"><table class="table table-hover align-middle mb-0 stack">
         <thead><tr><th>Member ID</th><th>Member</th><th>Phone</th><th>Book</th><th>Issued</th><th>Due date</th><th>Days late</th><th>Fine</th></tr></thead>
         <tbody>
         <?php foreach ($rows as $r): ?>
           <tr>
-            <td><?= code('M', $r['member_id']) ?></td>
-            <td><?= htmlspecialchars($r['name']) ?></td>
-            <td><?= htmlspecialchars($r['phone']) ?></td>
-            <td><?= htmlspecialchars($r['title']) ?></td>
-            <td><?= date('d-m-Y', strtotime($r['issued'])) ?></td>
-            <td><?= date('d-m-Y', strtotime($r['due'])) ?></td>
-            <td><span class="badge text-bg-danger"><?= (int) $r['days_late'] ?></span></td>
-            <td>&#8377;<?= (int) $r['days_late'] * 5 ?></td>
+            <td data-label="Member ID"><?= code('M', $r['member_id']) ?></td>
+            <td data-label="Member"><?= htmlspecialchars($r['name']) ?></td>
+            <td data-label="Phone"><?= htmlspecialchars($r['phone']) ?></td>
+            <td data-label="Book"><?= htmlspecialchars($r['title']) ?></td>
+            <td data-label="Issued"><?= date('d-m-Y', strtotime($r['issued'])) ?></td>
+            <td data-label="Due date"><?= date('d-m-Y', strtotime($r['due'])) ?></td>
+            <td data-label="Days late"><span class="badge text-bg-danger"><?= (int) $r['days_late'] ?></span></td>
+            <td data-label="Fine">&#8377;<?= (int) $r['days_late'] * 5 ?></td>
           </tr>
         <?php endforeach; ?>
         </tbody>

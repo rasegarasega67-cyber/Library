@@ -18,7 +18,7 @@ foreach (array_keys($fields) as $key) $data[$key] = (string) $row[$key === 'phon
 $errors = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    check_book($fields, $categories, $data, $errors);
+    check_book($fields, $categories, $data, $errors, $id);
     if (!token_ok()) $dbError = 'Session expired. Please submit again.';
 
     $ext = read_photo('photo', $errors);
@@ -65,7 +65,7 @@ include 'includes/navbar.php';
       <div class="card">
         <div class="card-header fw-semibold">Book details</div>
         <div class="card-body">
-          <form id="editForm" class="row g-3" method="post" action="edit-book.php?id=<?= $id ?>" enctype="multipart/form-data" novalidate>
+          <form id="editForm" data-cover="<?= htmlspecialchars($row['img'] ?? '') ?>" class="row g-3" method="post" action="edit-book.php?id=<?= $id ?>" enctype="multipart/form-data" novalidate>
             <input type="hidden" name="token" value="<?= htmlspecialchars($_SESSION['token']) ?>">
             <?php foreach ($fields as $key => [$label, $type, $col]):
               $invalid = isset($errors[$key]) ? ' is-invalid' : ''; ?>

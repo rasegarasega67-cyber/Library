@@ -1,11 +1,15 @@
 <?php
 require 'includes/auth.php';
 require 'db.php';
+require 'includes/upload.php';
 
 // Delete only by POST, never by opening a link
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && token_ok()) {
     try {
+        $id = (int) ($_POST['id'] ?? 0);
+        $old = run('SELECT photo FROM members WHERE id = ?', 'i', $id)->get_result()->fetch_assoc();
         $stmt = run('DELETE FROM members WHERE id = ?', 'i', (int) ($_POST['id'] ?? 0));
+        if ($stmt->affected_rows) remove_photo($old['photo'] ?? '');
         if ($stmt->affected_rows) flash('success', 'Member deleted successfully.');
         else flash('danger', 'Member not found.');
     } catch (mysqli_sql_exception $ex) {

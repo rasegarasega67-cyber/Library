@@ -15,12 +15,18 @@ include 'includes/navbar.php';
 <main class="container py-4">
   <h1 class="h3 mb-4">Book details</h1>
   <div class="card"><div class="card-body">
-    <?php photo_img($row['img'], 120); ?>
+    <div class="row g-4">
+      <?php if (!empty($row['img'])): ?>
+      <div class="col-md-4 col-lg-3 order-md-2 text-center"><?php side_photo($row['img'], 'Book cover'); ?></div>
+      <?php endif; ?>
+      <div class="col-md order-md-1">
     <table class="table">
       <?php foreach ($labels as $col => $label): ?>
         <tr><th><?= $label ?></th><td class="text-break"><?= htmlspecialchars($row[$col]) ?></td></tr>
       <?php endforeach; ?>
     </table>
+      </div>
+    </div>
     <a class="btn btn-primary" href="edit-book.php?id=<?= (int) $row['id'] ?>">Edit</a>
     <a class="btn btn-outline-secondary" href="books.php">Back</a>
   </div></div>

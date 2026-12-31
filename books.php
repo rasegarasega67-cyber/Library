@@ -21,18 +21,18 @@ try {
   </div>
 <?php show_flash(); ?>
 <div class="card shadow-sm mb-4">
-  <div class="card-header fw-semibold">Books saved in database (<?= count($rows) ?>)</div>
+  <div class="card-header fw-semibold">Books saved in database (<span id="savedCount"><?= count(array_filter($rows, fn($r) => !$r['removed'])) ?></span>)</div>
   <div class="card-body">
     <?php if ($dbError): ?>
       <div class="alert alert-danger mb-0"><?= htmlspecialchars($dbError) ?></div>
     <?php elseif (!$rows): ?>
       <p class="mb-0">No books saved yet.</p>
     <?php else: ?>
-      <div class="table-responsive"><table class="table table-hover align-middle mb-0 js-table" data-server="books">
+      <div class="table-responsive"><table class="table table-hover align-middle mb-0 stack js-table" data-server="books">
         <thead><tr><th>ID</th><th>Title</th><th>Author</th><th>ISBN</th><th>Category</th><th>Copies</th><th>Shelf</th><th>Added on</th><th>Action</th></tr></thead>
         <tbody>
           <?php foreach ($rows as $row): ?>
-            <tr data-id="<?= (int) $row['id'] ?>"><?php foreach (['id', 'title', 'author', 'isbn', 'category', 'quantity', 'shelf', 'added_on'] as $col): ?><td><?= htmlspecialchars($row[$col]) ?></td><?php endforeach; ?><td><?php action_buttons('book', $row['id'], $row['title']); ?></td></tr>
+            <tr data-id="<?= (int) $row['id'] ?>"<?= $row['removed'] ? ' data-removed' : '' ?>><?php foreach (['id', 'title', 'author', 'isbn', 'category', 'quantity', 'shelf', 'added_on'] as $col): ?><td><?= htmlspecialchars($row[$col]) ?></td><?php endforeach; ?><td><?php action_buttons('book', $row['id'], $row['title']); ?></td></tr>
           <?php endforeach; ?>
         </tbody>
       </table></div>
@@ -54,5 +54,5 @@ try {
   <button type="button" class="btn btn-sm btn-outline-secondary" id="removedList" hidden></button>
 </div><div class="row g-3" id="bookshelf" data-token="<?= htmlspecialchars($_SESSION['token']) ?>"></div><div class="modal fade" id="bookModal" tabindex="-1" aria-labelledby="mTitle" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h2 class="modal-title h5" id="mTitle"></h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body" id="mBody"></div></div></div></div>
 </main>
-<script src="table-tools.js?v=3"></script>
+<script src="table-tools.js?v=5"></script>
 <?php include 'includes/footer.php'; ?>

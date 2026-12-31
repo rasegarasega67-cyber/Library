@@ -38,7 +38,7 @@ include 'includes/navbar.php';
     <?php staff_form('staff.php', $fields, $roles, $data, 'Add staff'); ?>
   </div></div>
   <div class="card shadow-sm"><div class="card-header fw-semibold">Staff saved in database (<?= count($rows) ?>)</div><div class="card-body"><div class="table-responsive">
-    <table class="table table-hover align-middle mb-0 js-table" data-server="staff">
+    <table class="table table-hover align-middle mb-0 stack js-table" data-server="staff">
       <thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Email</th><th>Phone</th><th>Salary (Rs)</th><th>Action</th></tr></thead>
       <tbody>
         <?php foreach ($rows as $row): ?>
@@ -48,5 +48,5 @@ include 'includes/navbar.php';
     </table>
   </div></div></div>
 </main>
-<script src="table-tools.js?v=3"></script>
+<script src="table-tools.js?v=5"></script>
 <?php include 'includes/footer.php'; ?>

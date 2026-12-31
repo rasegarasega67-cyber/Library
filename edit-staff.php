@@ -12,7 +12,7 @@ if (!$row) { flash('danger', 'Staff not found.'); header('Location: staff.php');
 
 $data = $row; // old values
 if ($posted) {
-    $data = check_staff($fields, $roles);
+    $data = check_staff($fields, $roles, $id);
     $ext = read_photo('photo', $errors);
     if (!$errors) {
         try {
@@ -36,7 +36,7 @@ include 'includes/navbar.php';
   <h1 class="h3 mb-4">Edit Staff</h1>
   <div class="card"><div class="card-body">
     <?php show_result($fields, $data); ?>
-    <?php staff_form("edit-staff.php?id=$id", $fields, $roles, $data, 'Update staff'); ?>
+    <?php staff_form("edit-staff.php?id=$id", $fields, $roles, $data, 'Update staff', $row['photo'] ?? ''); ?>
     <a class="btn btn-outline-secondary mt-2" href="staff.php">Cancel</a>
   </div></div>
 </main>

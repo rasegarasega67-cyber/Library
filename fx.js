@@ -107,10 +107,16 @@
   const q = new URLSearchParams(location.search).get("q");
   if (q && $("bookshelf")) { $("q").value = q; $("q").dispatchEvent(new Event("input")); }
 
-  // Live cover preview on Add Book
-  const form = $("bookForm");
+  // Address of the chosen picture, or "" when the file would be refused
+  function chosen(pick) {
+    const file = pick.files[0];
+    return file && /\.(jpe?g|png)$/i.test(file.name) && file.size < 2 * 1024 * 1024 ? URL.createObjectURL(file) : "";
+  }
+
+  // Live cover preview on Add Book and Edit Book
+  const form = $("bookForm") || $("editForm");
   if (form) {
-    const col = form.closest(".col-lg-9");
+    const col = form.closest(".col-lg-9"), pick = form.querySelector("input[type=file]");
     col.insertAdjacentHTML("afterend", `<div class="col-8 col-sm-5 col-lg-3"><div class="preview shadow"><span class="spine"></span><small id="pCat"></small><strong id="pTitle"></strong><em id="pAuthor"></em></div><p class="text-center small mt-2">Live cover preview</p></div>`);
     const draw = () => { const f = form.elements; $("pTitle").textContent = f.title.value || "Book title"; $("pAuthor").textContent = f.author.value || "Author name"; $("pCat").textContent = f.category.value || "Category"; };
     form.addEventListener("input", draw); form.addEventListener("reset", () => setTimeout(draw)); draw();
@@ -122,11 +128,22 @@
       if (src) box.insertAdjacentHTML("beforeend", `<img src="${src}" alt="Book cover">`);
     };
     show(form.dataset.cover);
-    $("cover").onchange = () => {
-      const file = $("cover").files[0];
-      show(file && /\.(jpe?g|png)$/i.test(file.name) && file.size < 2 * 1024 * 1024 ? URL.createObjectURL(file) : "");
-    };
+    pick.onchange = () => show(chosen(pick) || form.dataset.cover);
   }
+
+  // Live photo preview beside the member and staff forms
+  document.querySelectorAll("main form input[type=file][name=photo]").forEach(pick => {
+    const f = pick.form;
+    if (f.id === "editForm") return;   // books have their own preview above
+    const row = document.createElement("div"), main = document.createElement("div");
+    row.className = "row g-4"; main.className = "col-lg";
+    f.before(row); row.append(main); main.append(f);
+    row.insertAdjacentHTML("beforeend", '<div class="col-8 col-sm-5 col-lg-3 col-xl-2 text-center"><div class="photo-preview"></div><p class="small mt-2">Live photo preview</p></div>');
+    const box = row.querySelector(".photo-preview");
+    const show = src => { box.innerHTML = src ? `<img src="${esc(src)}" alt="Selected photo">` : "<span>No photo yet</span>"; };
+    pick.addEventListener("change", () => show(chosen(pick) || f.dataset.photo));
+    show(f.dataset.photo);
+  });
 
   // Cards fade in as they scroll into view
   if (!calm.matches && "IntersectionObserver" in window) {

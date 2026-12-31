@@ -59,6 +59,10 @@ function photo_input($label = 'Photo') { ?>
         <input class="form-control" type="file" id="photo" name="photo" accept=".jpg,.jpeg,.png">
       </div>
 <?php }
+// Large uncropped picture for the side of a page
+function side_photo($path, $alt) {
+    if ($path) echo '<img src="' . htmlspecialchars($path) . '" alt="' . htmlspecialchars($alt) . '" class="side-photo img-fluid rounded shadow-sm">';
+}
 function photo_img($path, $size = 40) {
     if ($path) echo '<img src="' . htmlspecialchars($path) . '" alt="" class="rounded me-2" style="width:' . $size . 'px;height:' . $size . 'px;object-fit:cover">';
 }

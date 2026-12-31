@@ -13,17 +13,21 @@ if ($posted) {
     elseif (strlen($password) < 6) $errors['password'] = 'Password needs at least 6 characters.';
     if (!$errors) {
         require 'db.php';
+        require 'includes/throttle.php';
         try {
-            $admin = run('SELECT username, password_hash FROM admins WHERE username = ?', 's', $data['username'])->get_result()->fetch_assoc();
+            $key = attempt_key('admin', $data['username']);
+            $allowed = may_try($key);
+            $admin = !$allowed ? null : run('SELECT username, password_hash FROM admins WHERE username = ?', 's', $data['username'])->get_result()->fetch_assoc();
             if ($admin && password_verify($password, $admin['password_hash'])) {
+                clear_tries($key);
                 session_regenerate_id(true);
                 $_SESSION['admin'] = $admin['username'];
                 header('Location: index.php');
                 exit;
             }
-            $errors['login'] = 'Wrong username or password.';
+            $errors['login'] = $allowed ? 'Wrong username or password.' : 'Too many wrong tries. Wait 5 minutes and try again.';
         } catch (mysqli_sql_exception $ex) {
-            $errors['login'] = 'Database error. Start MySQL and check the admins table.';
+            $errors['login'] = 'Database error. Start MySQL and run database_update.sql.';
         }
     }
 }

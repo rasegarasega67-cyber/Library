@@ -3,7 +3,7 @@ require 'includes/auth.php';
 $me = require_member();
 $title = 'Home';
 include 'includes/header.php';
-$first = explode(' ', MEMBERS[$me])[0];
+$first = explode(' ', member_record($me)['name'])[0];
 ?>
 <section class="banner">
   <div class="container hero">

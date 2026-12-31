@@ -35,6 +35,7 @@
     if (state === "Approved") {
       if (book(r.b).removed || member(r.m).removed || free(book(r.b)) < 1) return toast("Book or member is not available.");
       if (!due || due < plus(0)) return toast("Choose a due date from today onwards.");
+      if (db.issues.some(i => i.m === r.m && i.b === r.b && !i.returned)) return toast("This member already has this book.");
       r.issued = plus(0); r.due = due;
       db.issues.push({ m: r.m, b: r.b, issued: r.issued, due, returned: "" });
     }

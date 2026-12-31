@@ -11,17 +11,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!hash_equals($_SESSION['token'], $token)) $errors[] = 'Session expired. Please try again.';
     if ($id === '') $errors[] = 'Member ID is required.';
-    elseif (!preg_match('/^M[0-9]{3}$/', $id)) $errors[] = 'Member ID looks like M001.';
+    elseif (!preg_match('/^M[0-9]{3,6}$/', $id)) $errors[] = 'Member ID looks like M001.';
     if ($password === '') $errors[] = 'Password is required.';
 
     if (!$errors) {
-        if (isset(MEMBERS[$id]) && password_verify($password, DEMO_HASH)) {
-            session_regenerate_id(true);
-            $_SESSION['member'] = $id;
-            header('Location: index.php');
-            exit;
+        require '../db.php';
+        require '../includes/throttle.php';
+        try {
+            $key = attempt_key('member', $id);
+            if (!may_try($key)) {
+                $errors[] = 'Too many wrong tries. Wait 5 minutes and try again.';
+            } else {
+                $row = run('SELECT password_hash FROM members WHERE id = ? AND removed = 0', 'i', num($id))->get_result()->fetch_assoc();
+                // The five sample members keep the demo password until the admin sets one
+                $hash = $row ? ($row['password_hash'] ?: (isset(MEMBERS[$id]) ? DEMO_HASH : '')) : '';
+                if ($hash && code('M', num($id)) === $id && password_verify($password, $hash)) {
+                    clear_tries($key);
+                    session_regenerate_id(true);
+                    $_SESSION['member'] = $id;
+                    header('Location: index.php');
+                    exit;
+                }
+                $errors[] = 'Wrong member ID or password.';
+            }
+        } catch (mysqli_sql_exception $ex) {
+            $errors[] = 'Database error. Start MySQL and run database_update.sql.';
         }
-        $errors[] = 'Wrong member ID or password.';
     }
 }
 $title = 'Member Login';
@@ -39,7 +54,7 @@ include 'includes/header.php';
     <label class="form-label" for="password">Password</label>
     <input class="form-control mb-4" id="password" name="password" type="password" autocomplete="current-password">
     <button type="submit" class="btn btn-ink w-100">Sign in</button>
-    <p class="small text-center mt-3 mb-0">Demo: M001 to M005, password member123<br><a href="../login.php?role=admin">Admin login</a></p>
+    <p class="small text-center mt-3 mb-0">Use the member ID and password given by the librarian.<br>Demo: M001 to M005, password member123<br><a href="../login.php?role=admin">Admin login</a></p>
   </form>
 </main>
 <?php include 'includes/footer.php'; ?>

@@ -9,6 +9,7 @@ $me = $_SESSION['member'] ?? null;
 if ($admin ? empty($_SESSION['admin']) : !$me) { http_response_code(403); exit('{}'); }
 
 try {
+    if (!$admin && !member_active($me)) { unset($_SESSION['member']); http_response_code(403); exit('{}'); }
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (stripos($_SERVER['CONTENT_TYPE'] ?? '', 'application/json') !== 0) { http_response_code(400); exit('{}'); }
         $in = json_decode(file_get_contents('php://input'), true);
@@ -25,7 +26,8 @@ try {
             // A member can only send or cancel their own requests
             foreach ($in['requests'] ?? [] as $r) {
                 if ($r['m'] !== $me) continue;
-                if ($r['state'] === 'Pending') run("INSERT IGNORE INTO requests (id, member_id, book_id, requested, state) VALUES (?, ?, ?, ?, 'Pending')", 'iiis', (int) $r['id'], num($me), num($r['b']), date('Y-m-d'));
+                if ($r['state'] === 'Pending') run("INSERT IGNORE INTO requests (id, member_id, book_id, requested, state) SELECT ?, ?, id, ?, 'Pending' FROM books WHERE id = ? AND removed = 0
+                    AND NOT EXISTS (SELECT 1 FROM requests WHERE member_id = ? AND book_id = ? AND state = 'Pending')", 'iisiii', (int) $r['id'], num($me), date('Y-m-d'), num($r['b']), num($me), num($r['b']));
                 if ($r['state'] === 'Cancelled') run("UPDATE requests SET state = 'Cancelled' WHERE id = ? AND member_id = ? AND state = 'Pending'", 'ii', (int) $r['id'], num($me));
             }
         }

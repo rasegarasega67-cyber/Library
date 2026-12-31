@@ -1,0 +1,74 @@
+/* Phone and tablet view (below 992px). Desktop is not changed. */
+.m-only, .m-backdrop, .m-head, .m-who { display:none; }
+.m-drawer { display:contents; }
+
+@media (max-width:991.98px) {
+  html.nav-open, html.nav-open body { overflow:hidden; }
+  .m-only { display:grid; place-items:center; flex:none; width:44px; height:44px; padding:0; border:0; border-radius:12px; background:none; color:#0d4a47; }
+  .m-only svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
+  .m-backdrop { display:block; position:fixed; inset:0; background:rgba(4,24,23,.55); opacity:0; visibility:hidden; transition:opacity .25s, visibility .25s; z-index:1; }
+  html.nav-open .m-backdrop { opacity:1; visibility:visible; }
+  .m-head { display:flex; align-items:center; justify-content:space-between; padding:0 0 .75rem .55rem; margin-bottom:.5rem; border-bottom:1px solid rgba(255,255,255,.14); font:700 1.25rem Georgia,serif; color:#fff; }
+  .m-head .m-only { color:#fff; }
+
+  /* ---------- Admin: top bar ---------- */
+  html body #cs { padding:calc(6px + env(safe-area-inset-top,0px)) .5rem 6px; box-shadow:0 1px 8px rgba(13,74,71,.08); }
+  html.nav-open body #cs { z-index:1050; }
+  html body #cs .cs-top { min-height:44px; }
+  html body #cs .cs-top > [aria-controls="csBody"] { display:grid; order:-1; width:44px; height:44px; color:#0d4a47; }
+  html[data-bs-theme=dark] body #cs .cs-top > .cs-icon, html[data-bs-theme=dark] .m-only { color:#e4f0ef; }
+  html body #cs .cs-brand { margin:0 auto 0 .25rem; padding:0; font:600 1.1rem "Segoe UI",system-ui,sans-serif; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+  html body #cs .cs-top .m-search { margin-right:48px; }  /* room for the bell */
+
+  /* ---------- Admin: side drawer ---------- */
+  html body #cs #csBody { --bg:#0b3937; --ink:#e4f0ef; --soft:#9fc2bf; --line:rgba(255,255,255,.14); --hover:rgba(255,255,255,.09); --accent:#b5d96b;
+    display:flex !important; flex-direction:column; flex-wrap:nowrap; align-items:stretch; position:fixed; top:0; bottom:0; left:0; z-index:2; width:min(300px,84vw); height:auto !important;
+    padding:calc(.75rem + env(safe-area-inset-top,0px)) .75rem calc(.75rem + env(safe-area-inset-bottom,0px)); overflow-y:auto; overscroll-behavior:contain;
+    background:var(--bg); color:var(--ink); border-radius:0 20px 20px 0; transform:translateX(-105%); visibility:hidden; transition:transform .25s ease, visibility .25s; }
+  html.nav-open body #cs #csBody { transform:none; visibility:visible; box-shadow:8px 0 32px rgba(0,0,0,.3); }
+  html body #cs #csBody > * { flex:none; }
+  html body #cs #csBody .cs-item { min-height:46px; font-size:1rem; padding:.55rem .7rem; gap:.85rem; }
+  html body #cs #csBody .cs-item.on { background:#b5d96b; color:#0b3937; }
+  html body #cs #csBody .cs-item.on em { color:#0b3937; }
+  html body #cs #csBody .cs-new { margin:0 0 .25rem; }
+  html body #cs #csBody .cs-plus { color:#0b3937; }
+  html body #cs #csBody kbd, html body #cs #csBody .cs-recent { display:none; }
+  html body #cs #csBody .cs-foot { margin-top:auto; }
+  html body #cs #csBody .cs-user b { background:#b5d96b; color:#0b3937; }
+  html body #cs #csBody .cs-menu { background:#124b48; }
+
+  /* ---------- Admin: page ---------- */
+  html body #bell { top:calc(8px + env(safe-area-inset-top,0px)); right:.6rem; width:40px; height:40px; box-shadow:none; }
+  html body #bellPanel { top:calc(64px + env(safe-area-inset-top,0px)); }
+  html body #findBtn, html body #bg { display:none; }
+  html body main.container { padding-top:1rem !important; padding-bottom:2rem !important; }
+  html body main > .d-flex:first-child { padding-right:0; margin-bottom:1rem !important; }
+  html body main .card-body { padding:.85rem; }
+  html body main .btn:not(.btn-sm) { min-height:44px; display:inline-flex; align-items:center; justify-content:center; }
+  html body main :is(.form-control,.form-select) { min-height:44px; font-size:16px; }
+
+  /* ---------- Table rows as compact cards ---------- */
+  html body .stack tr { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:.75rem 1rem; padding:.9rem; border-radius:14px; border:1px solid #e3eaea; }
+  html body .stack td { display:block; padding:0; text-align:left; width:auto; min-width:0; }
+  html body .stack td::before { display:block; font-weight:400; font-size:.75rem; color:#6b8082; margin-bottom:.1rem; }
+  html body .stack td:has(.btn), html body .stack td:has(img), html body .stack td[colspan], html body .stack td[data-label="Email"] { grid-column:1/-1; }
+  html body .stack td:has(.btn) { display:flex; flex-wrap:wrap; gap:.5rem; padding-top:.75rem; border-top:1px solid #eef2f2; }
+  html body .stack td:has(.btn)::before { display:none; }
+  html[data-bs-theme=dark] body .stack :is(tr,td) { border-color:#2b3d3e; }
+
+  /* ---------- Member portal ---------- */
+  .topbar:has(+ .site-head) { display:none; }
+  .site-head { position:sticky !important; top:0; }
+  html.nav-open .site-head { z-index:1050; }
+  .site-head .container { flex-wrap:nowrap; gap:.5rem; }
+  .site-head .m-burger { order:-1; }
+  .site-head .m-drawer { display:flex; flex-direction:column; position:fixed; top:0; bottom:0; left:0; z-index:2; width:min(300px,84vw); padding:.75rem; overflow-y:auto; background:#0b3937; border-radius:0 20px 20px 0; transform:translateX(-105%); visibility:hidden; transition:transform .25s ease, visibility .25s; }
+  html.nav-open .site-head .m-drawer { transform:none; visibility:visible; }
+  .site-head .m-drawer nav { order:0; width:auto; flex-direction:column; overflow:visible; }
+  .site-head .m-drawer nav a { color:#e4f0ef; border:0; border-radius:10px; padding:.75rem .7rem; font-size:1rem; }
+  .site-head .m-drawer nav a.on { background:#b5d96b; color:#0b3937; }
+  .site-head .m-drawer form { margin-top:auto; padding-top:1rem; }
+  .site-head .m-drawer form .btn { width:100%; min-height:44px; color:#fff; border-color:rgba(255,255,255,.35); }
+  .m-who { display:block; color:#9fc2bf; font-size:.85rem; padding:0 .7rem .5rem; }
+}
+@media (prefers-reduced-motion:reduce) { .m-backdrop, .m-drawer, #csBody { transition:none !important; } }

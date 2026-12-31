@@ -39,3 +39,19 @@ function show_result($fields, $data) {
     foreach ($fields as $key => $label) echo '<div class="text-break">' . e($label) . ': ' . e($data[$key]) . '</div>';
     echo '</div>';
 }
+
+// Adds "already exists" errors for an email or phone saved for someone else.
+// $table is 'members' or 'staff'; $id is the record being edited (0 when adding)
+function check_taken($table, $who, $data, $id = 0) {
+    global $errors;
+    $checks = ['email' => ['email = ?', 'Email'], 'phone' => ["REPLACE(phone, ' ', '') = ?", 'Phone number']];
+    foreach ($checks as $key => [$match, $label]) {
+        if (isset($errors[$key])) continue;
+        try {
+            if (run("SELECT 1 FROM $table WHERE $match AND id <> ?", 'si', $data[$key], $id)->get_result()->fetch_row())
+                $errors[$key] = "$label already exists for another $who.";
+        } catch (mysqli_sql_exception $ex) {
+            $errors['db'] = 'Could not check the database. Check that MySQL is running.';
+        }
+    }
+}

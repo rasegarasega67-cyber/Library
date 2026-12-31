@@ -2,12 +2,12 @@
 (() => {
   const me = document.body.dataset.member;
   const ABOUT = {
-    B001: "A beginner's path into C programming, from basic syntax to pointers, with practice programs.",
-    B002: "A standard course text on relational design, SQL, transactions and storage.",
-    B003: "Dr. A.P.J. Abdul Kalam's account of his life, from Rameswaram to India's space and missile work.",
-    B004: "A highly visual introduction to building web pages with HTML and CSS.",
-    B005: "A thorough reference on algorithm design and analysis, used in computer science courses.",
-    B006: "Covers processes, memory, file systems and the other core ideas of operating systems."
+    "Let Us C": "A beginner's path into C programming, from basic syntax to pointers, with practice programs.",
+    "Database System Concepts": "A standard course text on relational design, SQL, transactions and storage.",
+    "Wings of Fire": "Dr. A.P.J. Abdul Kalam's account of his life, from Rameswaram to India's space and missile work.",
+    "HTML and CSS": "A highly visual introduction to building web pages with HTML and CSS.",
+    "Introduction to Algorithms": "A thorough reference on algorithm design and analysis, used in computer science courses.",
+    "Operating System Concepts": "Covers processes, memory, file systems and the other core ideas of operating systems."
   };
   const tones = ["#1f4e5f", "#8c3b2e", "#2f5d46", "#4b3f72", "#7a5a1e", "#24406b"];
   const tone = id => tones[+id.slice(1) % tones.length];
@@ -18,7 +18,7 @@
   const borrowed = id => db.issues.filter(i => i.b === id).length;
   const daysLeft = i => Math.round((new Date(i.due) - new Date(today)) / 864e5);
   const dueText = i => { const n = daysLeft(i); return n < 0 ? `${-n} day(s) overdue` : n === 0 ? "Due today" : `${n} day(s) left`; };
-  const cover = b => `<span class="cover v${+b.id.slice(1) % 3}" style="--c:${tone(b.id)}"><small>${esc(b.cat)}</small><strong>${esc(b.title)}</strong><em>${esc(b.author)}</em></span>`;
+  const cover = b => b.img ? `<span class="cover pic"><img src="${b.img.startsWith("uploads/") ? "../" : ""}${esc(b.img)}" alt="${esc(b.title)}"></span>` : `<span class="cover v${+b.id.slice(1) % 3}" style="--c:${tone(b.id)}"><small>${esc(b.cat)}</small><strong>${esc(b.title)}</strong><em>${esc(b.author)}</em></span>`;
   const stock = b => free(b) > 0 ? `<span class="avail">● ${free(b)} of ${b.total} available</span>` : '<span class="avail none">● All copies out</span>';
   const action = b => loans().some(i => i.b === b.id) ? '<button type="button" class="btn btn-sm btn-light w-100" disabled>With you</button>'
     : waiting(b.id) ? '<button type="button" class="btn btn-sm btn-outline-secondary w-100" disabled>Request pending</button>'
@@ -27,7 +27,7 @@
 
   const details = id => {
     const b = book(id), box = $("bookBox");
-    box.innerHTML = `<button type="button" class="btn-close" data-close aria-label="Close"></button><div class="detail">${cover(b)}<div><h2>${esc(b.title)}</h2><p class="text-secondary">${esc(b.author)}</p><p>${esc(ABOUT[b.id] || "Ask at the desk to know more about this title.")}</p><dl><dt>Subject</dt><dd>${esc(b.cat)}</dd><dt>Book ID</dt><dd>${esc(b.id)}</dd><dt>Status</dt><dd>${stock(b)}</dd></dl><div class="detail-act">${action(b)}</div></div></div>`;
+    box.innerHTML = `<button type="button" class="btn-close" data-close aria-label="Close"></button><div class="detail">${cover(b)}<div><h2>${esc(b.title)}</h2><p class="text-secondary">${esc(b.author)}</p><p>${esc(ABOUT[b.title] || "Ask at the desk to know more about this title.")}</p><dl><dt>Subject</dt><dd>${esc(b.cat)}</dd><dt>Book ID</dt><dd>${esc(b.id)}</dd><dt>Status</dt><dd>${stock(b)}</dd></dl><div class="detail-act">${action(b)}</div></div></div>`;
     if (!box.open) box.showModal();
   };
 
